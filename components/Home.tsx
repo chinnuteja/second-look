@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { daysBetween, needsJudgement, steps as stepsOf, worthReopening, type Day, type Evidence, type LeaveReason, type Review } from "@/engine";
 import { newsTitle, RULED_OUT } from "@/lib/copy";
@@ -143,7 +144,13 @@ export function Home({ today: serverToday, hasAi }: { today: Day; hasAi: boolean
             We couldn’t reach the AI that reads job posts, so nothing was guessed. You can judge the open ones yourself, or try again.
           </p>
         )}
-        <Results review={review} steps={steps} evidence={evidence} onChangeNews={() => dialog.current?.showModal()} />
+        <Results
+          review={review}
+          steps={steps}
+          evidence={evidence}
+          onChangeNews={() => dialog.current?.showModal()}
+          aside={<Link href="/tsenta">How this could fit inside Tsenta</Link>}
+        />
       </div>
 
       <NewsDialog ref={dialog} all={all} on={state.news} own={state.ownNews} today={today} total={total} hasAi={hasAi} onApply={apply} />

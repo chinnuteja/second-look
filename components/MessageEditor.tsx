@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from "react";
 import { countWords, MAX_WORDS, readMessage, type Approval, type Day, type Fact, type Sentence } from "@/engine";
+import { tidy } from "@/lib/copy";
 import s from "./MessageEditor.module.css";
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
   approval?: Approval;
   today: Day;
   onDraft: (text: string | null) => void;
-  onApprove: (message: string) => void;
+  onApprove: (message: string, copied: boolean) => void;
   onUndo: () => void;
 }
 
@@ -43,9 +44,11 @@ export function MessageEditor({ facts, keepPrivate, composed, draft, approval, o
     try {
       await navigator.clipboard.writeText(text);
       setCopied("yes");
+      return true;
     } catch {
       area.current?.select();
       setCopied("no");
+      return false;
     }
   };
 
@@ -63,7 +66,7 @@ export function MessageEditor({ facts, keepPrivate, composed, draft, approval, o
   });
 
   return (
-    <section className={s.message} aria-labelledby={`${id}-title`}>
+    <section id="message" className={s.message} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{approval ? "Your message" : "The message"}</h2>
       <p className={s.intro}>
         {approval
@@ -135,13 +138,12 @@ export function MessageEditor({ facts, keepPrivate, composed, draft, approval, o
               className="button"
               disabled={!text.trim()}
               onClick={async () => {
-                await copy();
-                onApprove(text);
+                onApprove(text, await copy());
               }}
             >
               Approve and copy
             </button>
-            <a className="button" data-quiet="" href={mailto(composed.subject, text)} onClick={() => onApprove(text)}>
+            <a className="button" data-quiet="" href={mailto(composed.subject, text)} onClick={() => onApprove(text, false)}>
               Approve and open in email
             </a>
           </>
@@ -170,9 +172,9 @@ export function MessageEditor({ facts, keepPrivate, composed, draft, approval, o
                   onFocus={() => setFact(f.id)}
                   onBlur={() => setFact(null)}
                 >
-                  <span>{f.text}</span>
+                  <span>{tidy(f.text)}</span>
                   <small>
-                    {f.source}
+                    {tidy(f.source)}
                     {!inUse && ". Not used now"}
                   </small>
                 </button>

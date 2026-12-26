@@ -98,6 +98,19 @@ const NOT_REMOTE = /\b(not|no|isn't|isn’t)\b[^.]{0,20}\bremote\b/i;
 
 /** Everything the plain checks need, read from the post itself with the words behind it. */
 export function readPost(post: string | null, location: string | null, workplace: Workplace | null): PostFacts {
+  const key = JSON.stringify([post, location, workplace]);
+  let facts = seen.get(key);
+  if (!facts) {
+    if (seen.size >= 300) seen.clear();
+    seen.set(key, (facts = read(post, location, workplace)));
+  }
+  return facts;
+}
+
+/** The same words always give the same facts, so each post is read once. */
+const seen = new Map<string, PostFacts>();
+
+function read(post: string | null, location: string | null, workplace: Workplace | null): PostFacts {
   const { text, ignored } = withoutInstructions(post ?? "");
   const all = lines(text);
 

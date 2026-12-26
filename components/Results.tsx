@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ViewTransition } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { short, worthReopening, type CaseReview, type Evidence, type Review, type Step } from "@/engine";
-import { GROUP, newsTitle } from "@/lib/copy";
+import { GROUP, newsTitle, tidy } from "@/lib/copy";
 import { caseDomain, shapeOf } from "@/lib/geometry";
 import { Line } from "./Line";
 import s from "./Results.module.css";
@@ -32,13 +32,13 @@ function Worth({ c, today, href }: { c: CaseReview; today: string; href: Href })
         <div>
           <dt>What changed</dt>
           <dd>
-            {evidence && `${newsTitle(evidence)} on ${short(evidence.on)}. `}
+            {evidence && tidy(`${newsTitle(evidence)} on ${short(evidence.on)}. `)}
             {judgement?.reason}
           </dd>
         </div>
         <div>
           <dt>Why now</dt>
-          <dd>{finding(c, "open")}</dd>
+          <dd>{tidy(finding(c, "open"))}</dd>
         </div>
       </dl>
       <Link href={href(r.id)} className="button" data-quiet={reopened ? "" : undefined}>
@@ -57,7 +57,7 @@ const Row = ({ c, text, href }: { c: CaseReview; text: string | undefined; href:
       <span className={s.name}>
         {c.rejection.title}, {c.rejection.company}
       </span>
-      <span className={s.why}>{text}</span>
+      <span className={s.why}>{text && tidy(text)}</span>
     </Link>
   </li>
 );
@@ -68,9 +68,11 @@ interface Props {
   evidence: Evidence[];
   onChangeNews: () => void;
   href?: Href;
+  /** One quiet line under the jobs that came back. */
+  aside?: ReactNode;
 }
 
-export function Results({ review, steps, evidence, onChangeNews, href = (id) => `/case/${id}` }: Props) {
+export function Results({ review, steps, evidence, onChangeNews, href = (id) => `/case/${id}`, aside }: Props) {
   const worth = worthReopening(review);
   const later = review.cases.filter((c) => c.verdict.kind === "next_week");
   const yours = review.cases.filter((c) => c.verdict.kind === "your_call");
@@ -85,6 +87,7 @@ export function Results({ review, steps, evidence, onChangeNews, href = (id) => 
           {worth.map((c) => (
             <Worth key={c.rejection.id} href={href} c={c} today={review.today} />
           ))}
+          {aside && <p className={s.aside}>{aside}</p>}
         </section>
       )}
 

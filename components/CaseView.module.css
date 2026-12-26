@@ -59,6 +59,14 @@
   max-width: 34em;
 }
 
+.jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
 .record figure {
   padding: 0 20px 22px;
 }

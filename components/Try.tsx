@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { steps, withAnswer, type Day, type Evidence, type Person } from "@/engine";
 import { needsReading, readWithAi, reviewImported, reviewOwn } from "@/lib/own";
 import { update, useReady, useStore, useToday, type OwnCase } from "@/lib/store";
+import { BackLink } from "./BackLink";
 import { CaseView } from "./CaseView";
 import { Results } from "./Results";
 import s from "./Try.module.css";
@@ -56,7 +57,8 @@ export function Try({ today: serverToday, hasAi, tsenta }: { today: Day; hasAi: 
     void read(cases.filter((o) => needsReading(o, person, today)).slice(0, MAX_IMPORT_READS));
   };
 
-  if (!ready) return <div className={s.wait} aria-hidden="true" />;
+  // A saved case lives in the browser, so it can only be drawn there.
+  if (!ready && (id || showImport)) return <div className={s.wait} aria-hidden="true" />;
 
   if (own && me) {
     const review = reviewOwn(own, me, state, today);
@@ -105,11 +107,9 @@ export function Try({ today: serverToday, hasAi, tsenta }: { today: Day; hasAi: 
             if (needsReading(answered, me, today)) void read([answered]);
           }}
           renderBack={
-            <p className={s.back}>
-              <button type="button" className="textButton" onClick={() => router.push(own.from === "tsenta" ? "/try?from=tsenta" : "/try")}>
-                {own.from === "tsenta" ? "All of your Tsenta rejections" : "Check another one"}
-              </button>
-            </p>
+            <BackLink href={own.from === "tsenta" ? "/try?from=tsenta" : "/try"}>
+              {own.from === "tsenta" ? "All of your Tsenta rejections" : "Check another one"}
+            </BackLink>
           }
         />
       </>
@@ -137,7 +137,7 @@ export function Try({ today: serverToday, hasAi, tsenta }: { today: Day; hasAi: 
         <p className="quiet">
           {hasAi
             ? "The job post and your news are sent to an AI once, to judge if they fit. We keep no log of them."
-            : "This copy has no AI connected. It runs every plain check for real, then shows you the lines in the post and lets you judge the fit."}
+            : "No AI is connected here yet. Every plain check still runs for real. Then you see the lines in the post and judge the fit yourself."}
         </p>
         {me && earlier.length > 0 && (
           <section className={s.earlier} aria-labelledby="earlier">
@@ -157,7 +157,7 @@ export function Try({ today: serverToday, hasAi, tsenta }: { today: Day; hasAi: 
           </section>
         )}
       </div>
-      <TryForm today={today} me={me} tsenta={tsenta} onStart={start} />
+      {ready ? <TryForm today={today} me={me} tsenta={tsenta} onStart={start} /> : <div className={s.wait} aria-hidden="true" />}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { COUNTRIES, countryName, isDay, secondPerson, short, tidyDetail, type Day, type Evidence, type EvidenceKind, type Person, type Rejection } from "@/engine";
+import { addDays, COUNTRIES, countryName, isDay, secondPerson, short, tidyDetail, type Day, type Evidence, type EvidenceKind, type Person, type Rejection } from "@/engine";
 import { NEWS } from "@/lib/copy";
 import type { OwnCase } from "@/lib/store";
 import type { JobResult } from "@/server/job-post";
@@ -105,6 +105,7 @@ export function TryForm({ today, me, tsenta, onStart }: Props) {
   const [years, setYears] = useState(me ? String(me.years) : "");
   const [countries, setCountries] = useState<string[]>(me?.workCountries ?? []);
   const [name, setName] = useState(me?.name ?? "");
+  const [sampled, setSampled] = useState(false);
   const [attempted, setAttempted] = useState(false);
 
   const readLink = async (value: string) => {
@@ -122,6 +123,23 @@ export function TryForm({ today, me, tsenta, onStart }: Props) {
     if (asked.current !== url) return; // A newer link was pasted while we waited.
     if (result.status === "offline" || result.status === "unreachable" || result.status === "busy") asked.current = "";
     setJob(result);
+  };
+
+  const useSample = async () => {
+    const { SAMPLE } = await import("@/data/sample-try");
+    setSource("text");
+    setText({ title: SAMPLE.title, company: SAMPLE.company, location: SAMPLE.location, post: SAMPLE.post });
+    setOpen("yes");
+    setApplied(addDays(today, -52));
+    setRejected(addDays(today, -41));
+    setInterview("no");
+    setKind("final_round");
+    setDetail(SAMPLE.news);
+    setOn(addDays(today, -4));
+    setPlaces(SAMPLE.place);
+    setYears(SAMPLE.years);
+    setCountries([SAMPLE.country]);
+    setSampled(true);
   };
 
   const plainKind = kind === "new_location" || kind === "work_permission";
@@ -247,14 +265,24 @@ export function TryForm({ today, me, tsenta, onStart }: Props) {
               )}
               {TROUBLE[job.status] && <p>{TROUBLE[job.status]}</p>}
             </div>
-            <button type="button" className="textButton" onClick={() => setSource("text")}>
-              Paste the text instead
-            </button>
+            <p className={s.others}>
+              <button type="button" className="textButton" onClick={() => setSource("text")}>
+                Paste the text instead
+              </button>
+              <button type="button" className="textButton" onClick={useSample}>
+                Fill in a made-up job
+              </button>
+            </p>
           </>
         )}
 
         {source === "text" && (
           <>
+            {sampled && (
+              <p className={s.found} role="status">
+                Everything below is made up. Change any of it, then take a second look.
+              </p>
+            )}
             <Field id={`${id}-title`} label="Job title" error={errors.title}>
               <input {...input("title", `${id}-title`)} maxLength={200} autoComplete="off" value={text.title} onChange={(e) => setText({ ...text, title: e.target.value })} />
             </Field>
@@ -268,7 +296,10 @@ export function TryForm({ today, me, tsenta, onStart }: Props) {
               <textarea {...input("post", `${id}-post`)} rows={7} value={text.post} onChange={(e) => setText({ ...text, post: e.target.value })} />
             </Field>
             <Choice name={`${id}-open`} legend="Is it still open?" options={OPEN_ANSWERS} value={open} error={errors.open} onChange={setOpen} />
-            <button type="button" className="textButton" onClick={() => setSource("link")}>
+            <button type="button" className="textButton" onClick={() => {
+                setSource("link");
+                setSampled(false);
+              }}>
               Use a link instead
             </button>
           </>

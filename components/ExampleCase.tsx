@@ -5,8 +5,8 @@ import { person } from "@/data/example";
 import { worthReopening, type Day } from "@/engine";
 import { useExample } from "@/lib/example";
 import { update, useStore, useToday } from "@/lib/store";
+import { BackLink } from "./BackLink";
 import { CaseView } from "./CaseView";
-import s from "./ExampleCase.module.css";
 
 const without = <T,>(record: Record<string, T>, key: string): Record<string, T> => {
   const { [key]: _, ...rest } = record;
@@ -58,16 +58,7 @@ export function ExampleCase({ id, today: serverToday }: { id: string; today: Day
           <p>That’s everything for this week. The rest can stay closed.</p>
         )
       }
-      renderBack={
-        <p className={s.back}>
-          <Link href="/">
-            <svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true">
-              <path d="M7 1L2 6l5 5M2 6h14" fill="none" stroke="currentColor" strokeWidth="1.75" />
-            </svg>
-            All {review.cases.length} rejections
-          </Link>
-        </p>
-      }
+      renderBack={<BackLink href="/">All {review.cases.length} rejections</BackLink>}
     />
   );
 }

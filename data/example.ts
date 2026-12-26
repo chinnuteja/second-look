@@ -198,7 +198,7 @@ const ROWS: Row[] = [
   ["Backend Engineer", "Osprey Mutual", "policies for boat owners", "backend", REMOTE_US, "remote", 3, "yes", 30, 6, "open", { interviewed: true }],
 
   // Three weeks ago
-  ["Software Engineer", "Larder", "food bank deliveries", "fullstack", REMOTE_US, "remote", 2, "silent", 27, 4, "open"],
+  ["Software Engineer, Deliveries", "Larder", "food bank deliveries", "fullstack", REMOTE_US, "remote", 2, "silent", 27, 4, "open"],
   ["Integrations Engineer", "Tidewell", "links between shop systems", "backend", REMOTE_US, "remote", 2, "yes", 26, 3, "open", {
     lead: "Tidewell connects 90 shop systems that were never meant to talk to each other. When one goes down, ours should not.",
     work: ["Add new connections and look after the old ones", "Build tools that help our support team fix a stuck order themselves", "Write the guide other companies follow to connect to us"],
@@ -206,7 +206,7 @@ const ROWS: Row[] = [
   }],
   ["Senior Platform Engineer", "Copperline", "phone systems for hotels", "platform", REMOTE_US, "remote", 6, "no", 26, 5, "open"],
   ["Full Stack Engineer", "Wickerby", "crafts sold by makers", "fullstack", CHI, "hybrid", 2, "yes", 25, 2, 12],
-  ["Software Engineer", "Mast & Keel", "repairs for boatyards", "backend", REMOTE_US, "remote", 2, "no", 25, 6, "open"],
+  ["Software Engineer, Scheduling", "Mast & Keel", "repairs for boatyards", "backend", REMOTE_US, "remote", 2, "no", 25, 6, "open"],
   ["Backend Engineer, Ledger", "Tenterhook", "savings circles for families", "backend", REMOTE_US, "remote", 2, "yes", 24, 3, "open", { wroteBack: 13 }],
   ["Software Engineer, Accounts", "Winnow", "bank links for budgeting apps", "backend", "San Francisco, CA", "onsite", 2, "yes", 24, 4, 11],
   ["Data Engineer", "Barleycorn", "yield records for brewers", "data", CHI, "hybrid", 2, "yes", 23, 5, 10],

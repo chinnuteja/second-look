@@ -157,7 +157,7 @@ button {
 }
 .button:disabled {
   opacity: 0.55;
-  cursor: progress;
+  cursor: default;
 }
 @media (hover: hover) {
   .button:hover {

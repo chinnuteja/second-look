@@ -21,6 +21,11 @@ export function Header() {
         </span>
       )}
       <nav aria-label="Main">
+        {path !== "/tsenta" && (
+          <Link href="/tsenta" className={s.wideLink}>
+            Inside Tsenta
+          </Link>
+        )}
         {path === "/try" ? <Link href="/">See the example</Link> : <Link href="/try">Try yours</Link>}
       </nav>
     </header>

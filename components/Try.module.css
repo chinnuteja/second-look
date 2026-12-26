@@ -50,10 +50,6 @@
 .wait {
   min-height: 80svh;
 }
-.back button {
-  display: inline-flex;
-  align-items: center;
-}
 .trouble {
   margin-bottom: 20px;
   padding-left: 16px;

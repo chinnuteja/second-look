@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { composeMessage, factsFor, linesToChoose, long, readPost, secondPerson, type Approval, type CaseReview, type Check, type Day, type LeaveReason, type Person } from "@/engine";
-import { CHECK_NAME, GROUP, newsTitle } from "@/lib/copy";
+import { CHECK_NAME, GROUP, newsTitle, tidy } from "@/lib/copy";
 import s from "./CaseView.module.css";
 import { MessageEditor } from "./MessageEditor";
 import { Timeline } from "./Timeline";
@@ -14,6 +14,9 @@ const MARK: Record<Check["result"], { path: string; label: string }> = {
   skipped: { path: "M8.5 9h1", label: "Not needed" },
 };
 
+/** Some posts put a whole paragraph in one line. The full text is one tap away, below. */
+const clip = (quote: string) => (quote.length <= 130 ? quote : `${quote.slice(0, 120).replace(/[\s,;:]+\S*$/, "")}…`);
+
 function CheckRow({ check }: { check: Check }) {
   const mark = MARK[check.result];
   return (
@@ -23,11 +26,11 @@ function CheckRow({ check }: { check: Check }) {
       </svg>
       <div>
         <h3>{CHECK_NAME[check.id]}</h3>
-        <p>{check.finding}</p>
+        <p>{tidy(check.finding)}</p>
         {check.source && (
           <p className={s.source}>
-            {check.source}
-            {check.quote && check.id !== "relevance" && `: “${check.quote}”`}
+            {tidy(check.source)}
+            {check.quote && check.id !== "relevance" && `: “${clip(check.quote)}”`}
           </p>
         )}
       </div>
@@ -120,8 +123,10 @@ export function CaseView({ review, person, today, approval, draft, written, onDr
   const top = useRef<HTMLDivElement>(null);
   const reason: LeaveReason | null = verdict.kind === "leave" ? verdict.reason : null;
 
-  const approve = (message: string) => {
+  const [copied, setCopied] = useState(false);
+  const approve = (message: string, didCopy: boolean) => {
     onApprove(message);
+    setCopied(didCopy);
     // Bring the record back into view, so the change is seen and not just done.
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     top.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
@@ -154,7 +159,15 @@ export function CaseView({ review, person, today, approval, draft, written, onDr
           </div>
           <div className={s.verdict}>
             <h2>{VERDICT[verdict.kind]}</h2>
-            <p>{headline(review)}</p>
+            <p role={reopened ? "status" : undefined}>
+              {reopened && copied && "Your message is on your clipboard. "}
+              {tidy(headline(review))}
+            </p>
+            {verdict.kind === "reopen" && (
+              <a className={s.jump} href="#message">
+                Go to the message
+              </a>
+            )}
           </div>
         </div>
 
@@ -172,7 +185,7 @@ export function CaseView({ review, person, today, approval, draft, written, onDr
                   <blockquote>“{judgement.quote.replace(/[.;,]$/, "")}”</blockquote>
                 </figure>
                 <figure>
-                  <figcaption>You now have</figcaption>
+                  <figcaption>Since they said no</figcaption>
                   <blockquote>
                     {newsTitle(evidence)}, {long(evidence.on)}
                   </blockquote>
@@ -245,6 +258,7 @@ export function CaseView({ review, person, today, approval, draft, written, onDr
 
 const QUESTION: Partial<Record<Check["id"], (review: Check) => [question: string, yes: string, no: string]>> = {
   open: () => ["Is the job still open?", "Yes, it’s open", "No, it’s gone"],
+  interview: () => ["Did anyone interview you before they said no?", "No, nobody", "Yes"],
   location: () => ["Could you work there?", "Yes, I could", "No"],
   permission: () => ["Can you work there without the company’s help?", "Yes, I can", "No, I’d need sponsorship"],
   level: () => ["Is the level right for you?", "Yes", "No"],
@@ -255,7 +269,7 @@ function Confirm({ checks, onConfirm }: { checks: Check[]; onConfirm: NonNullabl
   if (!open) return null;
   const [question, yes, no] = QUESTION[open.id]!(open);
   return (
-    <fieldset className={s.confirm}>
+    <fieldset className={s.confirm} key={open.id}>
       <legend>{question}</legend>
       <button type="button" className="button" onClick={() => onConfirm(open.id, true)}>
         {yes}

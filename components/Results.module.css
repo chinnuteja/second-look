@@ -119,3 +119,13 @@
 .again button {
   margin-top: 20px;
 }
+
+.aside {
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+}
+.aside a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

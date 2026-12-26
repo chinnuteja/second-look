@@ -29,7 +29,8 @@
   font-size: 0.875rem;
   white-space: nowrap;
 }
-.wide {
+.wide,
+.header .wideLink {
   display: none;
 }
 
@@ -65,6 +66,10 @@
   }
 }
 @media (min-width: 900px) {
+  .header .wideLink {
+    display: inline-flex;
+    margin-right: 28px;
+  }
   .header {
     min-height: 72px;
   }

@@ -14,7 +14,9 @@ export interface Example {
 }
 
 /** The example, checked again by the engine whenever anything changes. */
-export function runExample(state: State, today: Day): Example {
+type Matters = Pick<State, "news" | "ownNews" | "approvals" | "judgements" | "answers">;
+
+export function runExample(state: Matters, today: Day): Example {
   const rejections = exampleRejections(today).map((r) =>
     Object.entries(state.answers[r.id] ?? {}).reduce((x, [check, yes]) => withAnswer(x, check as CheckId, yes), r),
   );
@@ -35,6 +37,7 @@ export function runExample(state: State, today: Day): Example {
 }
 
 export function useExample(today: Day): Example {
-  const state = useStore();
-  return useMemo(() => runExample(state, today), [state, today]);
+  // Drafts are left out on purpose: typing a message must not check 84 jobs again on every key.
+  const { news, ownNews, approvals, judgements, answers } = useStore();
+  return useMemo(() => runExample({ news, ownNews, approvals, judgements, answers }, today), [news, ownNews, approvals, judgements, answers, today]);
 }

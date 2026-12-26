@@ -198,6 +198,7 @@ export const needsJudgement = ({ cases }: Review): Array<{ rejectionId: string; 
 
 /** The person knows something the post didn't say. Their word goes in as a fact, marked as theirs. */
 export function withAnswer(r: Rejection, check: CheckId, yes: boolean): Rejection {
+  if (check === "interview") return { ...r, hadInterview: !yes, rejectionSource: "You told us" };
   if (check !== "open" && check !== "location" && check !== "permission" && check !== "level") return r;
   const listing = check === "open" && yes && !r.listing.runs.length ? { ...r.listing, readable: true, runs: [{ from: r.appliedOn }] } : r.listing;
   return { ...r, listing, confirmed: { ...r.confirmed, [check]: yes } };

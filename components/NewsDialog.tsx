@@ -2,11 +2,11 @@
 
 import { useId, useState, type FormEvent, type Ref } from "react";
 import { COUNTRIES, countryName, secondPerson, short, tidyDetail, type Day, type Evidence, type EvidenceKind } from "@/engine";
-import { NEWS, newsTitle } from "@/lib/copy";
+import { NEWS, newsTitle, tidy } from "@/lib/copy";
 import s from "./NewsDialog.module.css";
 
 export const PLACEHOLDER: Record<EvidenceKind, string> = {
-  final_round: "reached the final round for a data role, with interviews on dbt",
+  final_round: "reached the final round for a data role, with interviews on sales forecasts",
   shipped_project: "shipped a tool that finds slow database queries",
   internship: "finished an internship on a search team",
   new_location: "",
@@ -81,7 +81,8 @@ function Dialog({ ref, all, on, own, today, total, hasAi, onApply }: Props) {
               <span>
                 <b>{newsTitle(e)}</b>
                 <span>
-                  You {secondPerson(e.detail)}. {short(e.on)}
+                  {e.kind !== "new_location" && `You ${secondPerson(e.detail)}. `}
+                  {tidy(short(e.on))}
                 </span>
               </span>
             </label>

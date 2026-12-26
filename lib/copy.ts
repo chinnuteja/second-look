@@ -93,3 +93,7 @@ export const CHECK_NAME = {
   contacted: "First time back",
   relevance: "Fits your news",
 } as const;
+
+/** Keeps "Dec 17" on one line. */
+export const tidy = (text: string): string =>
+  text.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December) (\d{1,2})\b/g, "$1\u00a0$2");
