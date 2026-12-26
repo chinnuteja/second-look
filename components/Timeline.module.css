@@ -1,0 +1,42 @@
+.timeline {
+  --step: 25px;
+}
+.flags {
+  position: relative;
+  height: calc(var(--rows) * var(--step) + 8px);
+}
+.flags li {
+  position: absolute;
+  top: calc(var(--row) * var(--step) + 13px);
+  bottom: 0;
+  width: 0;
+  border-left: 1.5px solid var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1;
+}
+.flags span {
+  position: absolute;
+  top: -13px;
+  padding: 5px 0;
+  white-space: nowrap;
+  background: var(--sheet);
+}
+.flags li[data-side="right"] span {
+  left: -1.5px;
+  padding-inline: 0 6px;
+}
+.flags li[data-side="left"] span {
+  right: 0;
+  padding-inline: 6px 0;
+}
+.flags time {
+  color: var(--quiet);
+}
+.flags li[data-strong="true"] span {
+  font-weight: 700;
+}
+.timeline figcaption {
+  margin-top: 12px;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}

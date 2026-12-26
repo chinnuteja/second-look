@@ -28,6 +28,13 @@ export const COUNTRIES: Record<string, { name: string; also?: string[] }> = {
   NZ: { name: "New Zealand" },
   BR: { name: "Brazil" },
   MX: { name: "Mexico" },
+  AR: { name: "Argentina" }, BE: { name: "Belgium" }, BG: { name: "Bulgaria" }, CL: { name: "Chile" }, CN: { name: "China" },
+  CO: { name: "Colombia" }, CR: { name: "Costa Rica" }, HR: { name: "Croatia" }, CZ: { name: "Czechia", also: ["Czechia", "Czech Republic"] },
+  EG: { name: "Egypt" }, EE: { name: "Estonia" }, GR: { name: "Greece" }, HK: { name: "Hong Kong" }, HU: { name: "Hungary" },
+  ID: { name: "Indonesia" }, KE: { name: "Kenya" }, LT: { name: "Lithuania" }, LU: { name: "Luxembourg" }, MY: { name: "Malaysia" },
+  NG: { name: "Nigeria" }, PK: { name: "Pakistan" }, PH: { name: "the Philippines", also: ["Philippines"] }, RO: { name: "Romania" },
+  SA: { name: "Saudi Arabia" }, RS: { name: "Serbia" }, SK: { name: "Slovakia" }, ZA: { name: "South Africa" }, TW: { name: "Taiwan" },
+  TH: { name: "Thailand" }, TR: { name: "Turkey", also: ["Turkey", "Türkiye"] }, UA: { name: "Ukraine" }, VN: { name: "Vietnam" },
 };
 
 /** metro: [country, ...names]. The first name is the one we show. */
@@ -76,11 +83,18 @@ const COUNTRY_FINDERS = Object.entries(COUNTRIES).flatMap(([country, { name, als
   (also ?? [name]).map((n) => ({ country, find: finder(n) })),
 );
 
+/** "Buffalo, NY" and "Lubbock, Texas": cities we don't list, in states we know. */
+const US_CITY =
+  /(\p{Lu}[\p{L}.'’-]+(?: \p{Lu}[\p{L}.'’-]+){0,2}), ?(A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY]|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming)(?![\p{L}])/gu;
+
 /** Every place we recognise in a piece of text. */
 export function findPlaces(text: string): Place[] {
   const cities = new Map<string, Place>();
   for (const { city, country, find } of CITY_FINDERS) {
     if (find.test(text)) cities.set(city, { city, country });
+  }
+  for (const [, name] of text.matchAll(US_CITY)) {
+    if (!CITY_FINDERS.some(({ find }) => find.test(name!))) cities.set(name!, { city: name!, country: "US" });
   }
   const found = [...cities.values()];
   for (const { country, find } of COUNTRY_FINDERS) {

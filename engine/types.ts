@@ -11,6 +11,8 @@ export interface Listing {
   /** False when we tried to read the post and could not. */
   readable: boolean;
   runs: Run[];
+  /** The company's board answered and the job is no longer on it. */
+  removed?: boolean;
   /** The deadline, when the company gives one. */
   closesOn?: Day;
   checkedOn: Day;

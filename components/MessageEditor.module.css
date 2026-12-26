@@ -1,0 +1,132 @@
+.intro {
+  margin-top: 8px;
+  color: var(--quiet);
+}
+
+.paper {
+  margin-top: 18px;
+  background: var(--sheet);
+  border: 1px solid var(--hair);
+}
+.paper:focus-within {
+  border-color: var(--ink);
+}
+.subject {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--hair);
+}
+
+/* The mirror sets the height and carries the marks. The textarea sits exactly on top. */
+.stack {
+  display: grid;
+}
+.mirror,
+.stack textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  margin: 0;
+  padding: 18px;
+  border: 0;
+  background: transparent;
+  font: 400 1.0625rem/1.6 var(--font-text), system-ui, sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.mirror {
+  color: transparent;
+}
+.stack textarea {
+  resize: none;
+  overflow: hidden;
+  outline: none;
+}
+.mirror span[data-state] {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--quiet) 55%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+  text-decoration-skip-ink: none;
+}
+.mirror span[data-state="concern"] {
+  text-decoration-style: dotted;
+  text-decoration-color: var(--ink);
+}
+.mirror span[data-lit] {
+  background: var(--band);
+  box-shadow: 0 0 0 3px var(--band);
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 18px;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.count button {
+  flex: none;
+  margin-left: 16px;
+  font-weight: 400;
+}
+.count[data-over] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pointers p {
+  max-width: 34em;
+  margin-top: 14px;
+  padding-left: 16px;
+  border-left: 3px dotted var(--ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 20px;
+}
+.promise {
+  margin-top: 12px;
+  color: var(--quiet);
+}
+
+.facts {
+  margin-top: 36px;
+}
+.facts h3 {
+  margin-bottom: 10px;
+  font: 600 1rem/1.5 var(--font-text);
+  letter-spacing: 0;
+}
+.facts li {
+  border-top: 1px solid var(--hair);
+}
+.facts button {
+  display: block;
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.facts small {
+  display: block;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.facts li[data-lit] {
+  background: var(--band);
+  box-shadow: -10px 0 0 var(--band), 10px 0 0 var(--band);
+}
+.facts li[data-unused] {
+  color: var(--quiet);
+}
+
+@media (max-width: 599px) {
+  .actions :global(.button) {
+    width: 100%;
+  }
+}

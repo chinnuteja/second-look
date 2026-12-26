@@ -6,7 +6,7 @@ import type { Check, Day, Evidence, Listing, Person, Rejection } from "./types.t
 /** Someone one year short of the number in the post is still worth a look. */
 export const STRETCH_YEARS = 1;
 
-const JOB_POST = "The job post";
+const JOB_POST = "Job post";
 const YOU = "You told us";
 
 export const isOpen = (listing: Listing, today: Day): boolean => {
@@ -14,8 +14,8 @@ export const isOpen = (listing: Listing, today: Day): boolean => {
   return Boolean(last && !last.to && !(listing.closesOn && listing.closesOn < today));
 };
 
-export function checkOpen({ listing, confirmed }: Rejection, today: Day): Check {
-  const source = `The job page, read ${ago(listing.checkedOn, today)}`;
+export function checkOpen({ listing, confirmed, rejectedOn }: Rejection, today: Day): Check {
+  const source = `Job page, read ${ago(listing.checkedOn, today)}`;
   const base = { id: "open" as const, source };
   if (confirmed?.open !== undefined) {
     return {
@@ -25,6 +25,7 @@ export function checkOpen({ listing, confirmed }: Rejection, today: Day): Check 
       source: YOU,
     };
   }
+  if (listing.removed) return { ...base, result: "fail", finding: "The job is no longer on the company’s board." };
   const last = listing.runs.at(-1);
   if (!listing.readable || !last) {
     return { ...base, result: "unknown", finding: "We couldn’t load the job page, so we don’t know if it is still open." };
@@ -38,6 +39,9 @@ export function checkOpen({ listing, confirmed }: Rejection, today: Day): Check 
     : "";
   if (listing.runs.length > 1) {
     return { ...base, result: "pass", finding: `The job closed, then was posted again on ${short(last.from)}.${closing}` };
+  }
+  if (last.from > rejectedOn) {
+    return { ...base, result: "pass", finding: `The job was posted again on ${short(last.from)}, after they said no.${closing}` };
   }
   return { ...base, result: "pass", finding: `The job is still open.${closing}` };
 }
@@ -63,7 +67,7 @@ export function checkLocation({ confirmed, location }: Rejection, facts: PostFac
   const home = findPlaces(person.places.join("; "));
   const homeNames = placeLabel(home) || person.places.join(" or ");
   const label = placeLabel(facts.places);
-  const base = { id, source: `${JOB_POST}, and where you can work`, ...(location ? { quote: location } : {}) };
+  const base = { id, source: JOB_POST, ...(location ? { quote: location } : {}) };
 
   const shared = facts.places.find((p) => p.city && home.some((h) => h.city === p.city));
   if (shared) return { ...base, result: "pass", finding: `The job is in ${shared.city}, where you can work.` };
@@ -108,7 +112,7 @@ export function checkPermission({ confirmed }: Rejection, facts: PostFacts, pers
       : { id, result: "fail", finding: "You would need sponsorship they don’t offer.", source: YOU };
   }
   const { sponsorship } = facts;
-  const base = { id, source: `${JOB_POST}, and your work permission`, ...(sponsorship ? { quote: sponsorship.quote } : {}) };
+  const base = { id, source: JOB_POST, ...(sponsorship ? { quote: sponsorship.quote } : {}) };
   let countries = [...new Set(facts.places.map((p) => p.country))];
   // No country named, but the place works for them: judge it where they live.
   if (countries.length === 0 && (confirmed?.location || facts.remote)) {
@@ -150,7 +154,7 @@ export function checkLevel({ title, post, confirmed }: Rejection, facts: PostFac
       ? { id, result: "pass", finding: "You said the level is right for you.", source: YOU }
       : { id, result: "fail", finding: "You said the level isn’t right for you.", source: YOU };
   }
-  const base = { id, source: `${JOB_POST}, and your experience` };
+  const base = { id, source: JOB_POST };
   if (INTERN.test(title) && person.years >= 1) {
     return { ...base, result: "fail", finding: `This is an internship. You already have ${years(person.years)} of experience.`, quote: title };
   }

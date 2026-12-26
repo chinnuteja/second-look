@@ -1,0 +1,38 @@
+"use client";
+
+import { useMemo } from "react";
+import { exampleEvidence, exampleRejections, person } from "@/data/example";
+import { savedJudgement } from "@/data/saved-judgements";
+import { review, type Day, type Evidence, type Review } from "@/engine";
+import { useStore, type State } from "./store";
+
+export interface Example {
+  review: Review;
+  evidence: Evidence[];
+  /** Every piece of news on offer, on or off. */
+  all: Evidence[];
+}
+
+/** The example, checked again by the engine whenever anything changes. */
+export function runExample(state: State, today: Day): Example {
+  const rejections = exampleRejections(today);
+  const byId = new Map(rejections.map((r) => [r.id, r]));
+  const all = [...exampleEvidence(today), ...state.ownNews];
+  const evidence = all.filter((e) => state.news.includes(e.id));
+  return {
+    all,
+    evidence,
+    review: review(rejections, {
+      person,
+      today,
+      evidence,
+      approvals: Object.fromEntries(Object.entries(state.approvals).filter(([id]) => byId.has(id))),
+      judgement: (id, e) => state.judgements[e.id]?.[id] ?? savedJudgement(byId.get(id)!, e.id),
+    }),
+  };
+}
+
+export function useExample(today: Day): Example {
+  const state = useStore();
+  return useMemo(() => runExample(state, today), [state, today]);
+}

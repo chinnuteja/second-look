@@ -84,6 +84,30 @@ describe("plain checks", () => {
   });
 });
 
+/** Each of these was read wrongly once, in a real public job post. */
+describe("lines from real posts", () => {
+  it.each([
+    ["12+ years of international tax experience, ideally with a mix of advisory and in-house roles", 12],
+    ["Ideally 5+ years of experience in a similar role", undefined],
+    ["5+ years of experience preferred", undefined],
+    ["10+ years of experience in operations (high-volume SaaS experience a plus)", 10],
+    ["0-2 years of customer-facing technical experience", undefined],
+  ])("years: %s", (line, value) => expect(readPost(line, null, null).minYears?.value).toBe(value));
+  it.each([
+    ["Bring a bold point of view on how we can evolve our sponsorship program", undefined],
+    ["Active UK Security clearance is beneficial but not necessary", undefined],
+    ["Eligibility for security clearance; existing clearance is an advantage", undefined],
+    ["Visa sponsorship: We do sponsor visas!", "offered"],
+    ["Visa Sponsorship: We are not currently able to sponsor visas for fellows.", "refused"],
+    ["An active Q or Top Secret security clearance", "citizens_only"],
+  ])("sponsorship: %s", (line, value) => expect(readPost(line, null, null).sponsorship?.value).toBe(value));
+  it.each([
+    ["Buffalo, NY; Rochester, NY", ["Buffalo", "Rochester"]],
+    ["Lubbock, Texas", ["Lubbock"]],
+    ["San Francisco, CA | New York City, NY", ["New York", "San Francisco"]],
+  ])("places: %s", (text, cities) => expect(readPost("", text, null).places.map((p) => p.city)).toEqual(cities));
+});
+
 describe("missing facts", () => {
   it("never guesses: an unreadable page is 'could not check'", () =>
     expect(verdict(job({ listing: { readable: false, runs: [], checkedOn: today } }))).toEqual(leave("unchecked")));
@@ -195,6 +219,10 @@ describe("the message", () => {
     expect(concern(body)).toBeUndefined();
     expect(body).not.toMatch(/morrow/i);
     expect(readMessage(body, facts).flatMap((s) => s.facts)).toEqual(expect.arrayContaining(["applied", "rejected", "news", "asked", "open"]));
+  });
+  it("links each sentence to its own facts", () => {
+    const linked = readMessage(body, facts).filter((s) => s.facts.length).map((s) => s.facts);
+    expect(linked).toEqual([["applied", "rejected"], ["news"], ["asked"], ["open"]]);
   });
   it.each([
     ["I led a team of 12 engineers.", "no_fact"],

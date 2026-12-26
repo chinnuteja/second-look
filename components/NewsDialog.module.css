@@ -1,0 +1,99 @@
+.dialog {
+  width: min(560px, 100vw);
+  max-width: none;
+  max-height: min(92svh, 860px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: var(--sheet);
+  color: var(--ink);
+}
+.dialog::backdrop {
+  background: rgb(8 18 19 / 0.55);
+}
+.dialog[open] {
+  animation: arrive 0.32s var(--ease);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.dialog form {
+  padding: 18px 20px 0;
+}
+.dialog header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.dialog h2 {
+  font-size: 1.625rem;
+}
+.dialog fieldset {
+  margin-top: 16px;
+}
+.option {
+  display: flex;
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid var(--hair);
+  cursor: pointer;
+}
+.option input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 3px 0 0;
+  accent-color: var(--ink);
+}
+.option b {
+  display: block;
+  font-weight: 600;
+}
+.option span span {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.own {
+  display: grid;
+  gap: 6px;
+  padding: 4px 0 16px 34px;
+}
+.own label {
+  margin-top: 8px;
+  font-weight: 600;
+}
+.own select,
+.own input,
+.own textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 12px;
+  border: 1.5px solid var(--quiet);
+  border-radius: 0;
+  background: var(--paper);
+}
+.own ::placeholder {
+  color: var(--quiet);
+  opacity: 0.85;
+}
+.dialog footer {
+  position: sticky;
+  bottom: 0;
+  margin-inline: -20px;
+  padding: 14px 20px 20px;
+  background: var(--sheet);
+  border-top: 1px solid var(--hair);
+}
+.dialog footer button {
+  width: 100%;
+}
+
+@media (max-width: 599px) {
+  .dialog {
+    margin: auto 0 0;
+  }
+}

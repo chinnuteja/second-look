@@ -50,14 +50,17 @@ const NUM = `(\\d{1,2}|${WORDS.slice(1).join("|")})`;
 const YEARS = new RegExp(`\\b${NUM}\\s*(?:\\+|plus)?\\s*(?:(?:-|–|—|to|or)\\s*(?:\\d{1,2}|more|${WORDS.slice(1).join("|")})\\s*\\+?\\s*)?(?:years?|yrs?)\\b`, "i");
 const toNumber = (s: string) => (/^\d/.test(s) ? Number(s) : WORDS.indexOf(s.toLowerCase()));
 
-const OPTIONAL = /\b(nice to have|bonus|preferred|a plus|ideally|would be great)\b/i;
+/** "Ideally 5+ years" is a wish. "5+ years of tax experience, ideally in-house" is not. */
+const WISH = /\b(nice[- ]to[- ]have|bonus|preferred|preferably|ideally|a plus|would be great)\b/i;
+const isWish = (line: string, match: RegExpExecArray) =>
+  WISH.test(line.slice(0, match.index)) || WISH.test(line.slice(match.index).split(/[,;(]| - | – | -- /)[0]!);
 const ABOUT_THEM = /\b(founded|our (company|team|founders)|we(?:'ve| have) (been|spent)|over the (last|past)|in business|vest|anniversary)\b/i;
 
 function readYears(all: string[]): Quoted<number> | null {
   let best: Quoted<number> | null = null;
   for (const line of all) {
     const match = YEARS.exec(line);
-    if (!match || OPTIONAL.test(line) || ABOUT_THEM.test(line)) continue;
+    if (!match || isWish(line, match) || ABOUT_THEM.test(line)) continue;
     if (!/experience|work|build|engineer|background|you|in an?\b|professional|industry|software/i.test(line)) continue;
     const value = toNumber(match[1]!);
     if (value > 0 && value <= 20 && (!best || value > best.value)) best = { value, quote: line };
@@ -66,6 +69,9 @@ function readYears(all: string[]): Quoted<number> | null {
 }
 
 const CITIZENS = /\b(u\.?s\.?|united states|uk|british|canadian|australian|eu) (citizens?(hip)?|persons?)\b(?![^.]*\bnot required\b)|\b(security clearance|clearable|ITAR)\b/i;
+const NOT_NEEDED = /\b(not (necessary|required|needed)|an? (advantage|plus|bonus)|beneficial|preferred|nice[- ]to[- ]have)\b/i;
+/** Companies sponsor events too. Only visas and people count here. */
+const ABOUT_WORK = /\b(visas?|immigration|h-?1b|permits?|authoriz|authoris|legally|eligible|eligibility|candidates?|applicants?|employment|(this|the) (role|position|job))/i;
 const REFUSED = [
   /\b(not|unable|cannot|can't|can’t|don't|don’t|won't|won’t|no)\b[^.]{0,70}\bsponsor/i,
   /\bsponsorship\b[^.]{0,30}\b(not|un)\s?(available|offered|provided)/i,
@@ -79,8 +85,9 @@ const OFFERED = [
 function readSponsorship(all: string[]): PostFacts["sponsorship"] {
   let offered: PostFacts["sponsorship"] = null;
   for (const quote of all) {
+    if (CITIZENS.test(quote) && !NOT_NEEDED.test(quote)) return { value: "citizens_only", quote };
+    if (!/sponsor/i.test(quote) || !ABOUT_WORK.test(quote)) continue;
     if (REFUSED.some((r) => r.test(quote))) return { value: "refused", quote };
-    if (CITIZENS.test(quote)) return { value: "citizens_only", quote };
     if (!offered && OFFERED.some((r) => r.test(quote))) offered = { value: "offered", quote };
   }
   return offered;

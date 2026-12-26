@@ -1,0 +1,80 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  min-height: 56px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.header nav {
+  margin-left: auto;
+}
+.mark {
+  gap: 9px;
+  font-family: var(--font-display), serif;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.example {
+  color: var(--quiet);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.wide {
+  display: none;
+}
+
+.footer {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin: 96px auto 0;
+  padding: 24px var(--gutter) 40px;
+  font-size: 0.9375rem;
+}
+.footer::before {
+  content: "";
+  border-top: 1px solid var(--hair);
+}
+.footer p {
+  max-width: 34em;
+}
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.status {
+  margin-left: 8px;
+  color: var(--quiet);
+}
+
+@media (max-width: 359px) {
+  .mark svg {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .header {
+    min-height: 72px;
+  }
+  .wide {
+    display: inline;
+  }
+  .footer {
+    grid-template-columns: 1fr auto;
+  }
+  .footer::before {
+    grid-column: 1 / -1;
+  }
+}

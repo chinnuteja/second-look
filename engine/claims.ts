@@ -95,12 +95,20 @@ export function readMessage(message: string, facts: Fact[], keepPrivate: string[
 
     if (salutation) return sentence;
 
-    const backed = weighty.length
-      ? vocab
-          .map((v) => ({ id: v.id, hits: new Set(weighty.map(stem).filter((w) => v.words.has(w))).size }))
-          .filter((v) => v.hits >= Math.max(Math.min(2, weighty.length), Math.ceil(weighty.length * 0.4)) && v.id !== "you")
-          .map((v) => v.id)
-      : [];
+    // Best match first. A further fact counts only if it adds a word the others don't cover.
+    const mine = [...new Set(weighty.map(stem))];
+    const covered = new Set<string>();
+    const backed: Fact["id"][] = [];
+    const ranked = vocab
+      .filter((v) => v.id !== "you")
+      .map((v) => ({ id: v.id, hits: mine.filter((w) => v.words.has(w)) }))
+      .filter((v) => v.hits.length >= Math.min(2, Math.max(1, mine.length)))
+      .sort((x, y) => y.hits.length - x.hits.length);
+    for (const { id, hits } of ranked) {
+      if (hits.every((w) => covered.has(w))) continue;
+      backed.push(id);
+      hits.forEach((w) => covered.add(w));
+    }
     if (/\b(still|looks?)\b.*\bopen\b/i.test(text) && facts.some((f) => f.id === "open") && !backed.includes("open")) backed.push("open");
     return { ...sentence, facts: backed };
   });

@@ -1,0 +1,240 @@
+.case {
+  padding-top: 4px;
+}
+
+.record {
+  background: var(--sheet);
+  outline: none;
+  scroll-margin-top: 16px;
+}
+
+/* The top edge of the record. This is where a case changes state. */
+.tab {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  background: var(--band);
+  font-size: 1rem;
+}
+.tab > p {
+  grid-area: 1 / 1;
+  padding: 11px 20px;
+}
+.tab b {
+  font-weight: 600;
+}
+.reopened {
+  background: var(--light);
+  color: var(--on-light);
+  clip-path: inset(0 100% 0 0);
+}
+.tab[data-reopened] .reopened {
+  clip-path: inset(0);
+  transition: clip-path 0.9s 1.15s var(--ease);
+}
+
+.head {
+  display: grid;
+  gap: 26px;
+  padding: 26px 20px 26px;
+}
+.head h1 {
+  font-size: clamp(2.125rem, 9.4vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.head h1[data-long] {
+  font-size: clamp(1.5rem, 5.6vw, 2.25rem);
+  line-height: 1.1;
+}
+.where {
+  margin-top: 10px;
+  color: var(--quiet);
+}
+.verdict h2 {
+  font: 600 1.0625rem/1.5 var(--font-text);
+  letter-spacing: 0;
+}
+.verdict p {
+  max-width: 34em;
+}
+
+.record figure {
+  padding: 0 20px 22px;
+}
+
+.columns {
+  display: grid;
+  gap: 56px;
+  margin-top: 48px;
+}
+.columns h2,
+.x {
+  font-size: 1.625rem;
+}
+.act {
+  display: grid;
+  gap: 48px;
+  align-content: start;
+}
+
+.pair {
+  display: grid;
+  gap: 18px;
+  margin: 18px 0 16px;
+}
+.pair figure {
+  padding-left: 16px;
+  border-left: 4px solid var(--ink);
+}
+.pair figure:first-child {
+  border-left-color: var(--hair);
+}
+.pair figcaption {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.pair blockquote {
+  margin-top: 2px;
+  font: 400 1.25rem/1.3 var(--font-display), serif;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.note p {
+  max-width: 32em;
+  margin-top: 12px;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.confirm legend {
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.choose form {
+  margin-top: 18px;
+}
+.choose > p {
+  max-width: 34em;
+  margin-top: 12px;
+}
+.choose label {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--hair);
+  cursor: pointer;
+}
+.choose input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--ink);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hair);
+}
+
+.checks ul {
+  margin-top: 16px;
+}
+.check {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--hair);
+}
+.check > svg {
+  margin-top: 3px;
+}
+.check h3,
+.ignored h3 {
+  font: 600 1rem/1.5 var(--font-text);
+  letter-spacing: 0;
+}
+.check[data-result="skipped"] {
+  color: var(--quiet);
+}
+.source,
+.quote {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.ignored {
+  padding: 14px 0 14px 32px;
+  border-top: 1px solid var(--hair);
+}
+
+.post {
+  border-block: 1px solid var(--hair);
+}
+.post summary {
+  padding: 13px 0;
+  cursor: pointer;
+}
+.post > div {
+  padding-bottom: 24px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.post mark {
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 900px) {
+  .tab > p {
+    padding-inline: 36px;
+  }
+  .head {
+    grid-template-columns: 7fr 5fr;
+    gap: 56px;
+    padding: 40px 36px 28px;
+  }
+  .verdict {
+    padding-top: 8px;
+  }
+  .record figure {
+    padding: 0 36px 30px;
+  }
+  .columns {
+    grid-template-columns: 7fr 5fr;
+    gap: 72px;
+    margin-top: 64px;
+  }
+  .columns h2,
+.x {
+    font-size: 1.875rem;
+  }
+  .pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+}
+
+.nextUp {
+  padding: 16px 18px;
+  border: 1px solid var(--hair);
+}
+.nextUp a {
+  display: inline-block;
+  padding-block: 4px;
+  font: 400 1.25rem/1.3 var(--font-display), serif;
+  letter-spacing: -0.01em;
+}

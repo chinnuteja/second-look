@@ -1,0 +1,104 @@
+.home {
+  display: grid;
+  gap: 0;
+}
+
+.words {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  /* Room for two lines, so a longer sentence never pushes the field. */
+  min-height: 240px;
+  padding-top: 2px;
+}
+.words h1 {
+  grid-column: 1 / -1;
+  display: block;
+}
+.count {
+  display: block;
+  margin-left: -0.04em;
+  font-size: clamp(7rem, 33vw, 9rem);
+  font-variant-numeric: lining-nums;
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+}
+.line {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(1.5rem, 6.8vw, 1.875rem);
+  animation: say 0.3s linear;
+}
+@keyframes say {
+  from {
+    opacity: 0;
+  }
+}
+.sub {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  color: var(--quiet);
+  animation: say 0.4s 0.3s linear backwards;
+}
+.controls {
+  grid-row: 3;
+  align-self: end;
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 24px;
+}
+
+.results {
+  min-width: 0;
+  margin-top: 56px;
+  opacity: 0;
+}
+.results[data-shown] {
+  opacity: 1;
+  transition: opacity 0.6s 0.3s linear;
+}
+.trouble {
+  margin-bottom: 32px;
+  padding-left: 16px;
+  border-left: 3px solid var(--ink);
+}
+
+@media (min-width: 900px) {
+  .home {
+    grid-template: auto 1fr / 5fr 7fr;
+    column-gap: 72px;
+    padding-top: 16px;
+  }
+  .words {
+    grid-area: 1 / 1;
+    min-height: max(520px, calc(100svh - 150px));
+    grid-template-rows: auto auto 1fr;
+    padding-top: clamp(24px, 13svh, 160px);
+  }
+  .count {
+    font-size: clamp(11rem, 19vw, 17rem);
+  }
+  .line {
+    margin-top: 20px;
+    font-size: clamp(2rem, 3.2vw, 2.75rem);
+  }
+  .sub {
+    margin-top: 14px;
+    font-size: 1.1875rem;
+  }
+  .controls {
+    align-self: start;
+    margin-top: 10px;
+  }
+  .field {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .field > div {
+    position: sticky;
+    top: 36px;
+  }
+  .results {
+    grid-area: 2 / 1;
+    margin-top: 0;
+  }
+}
