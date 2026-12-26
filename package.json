@@ -2,6 +2,7 @@
   "name": "second-look",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "A rejection isn't always final. Second Look goes back through every old no when something new happens.",
   "scripts": {
     "start": "next start",
