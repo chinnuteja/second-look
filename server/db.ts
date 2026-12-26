@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import postgres, { type Sql } from "postgres";
+import { FLOW_COOKIE } from "./tsenta-auth.ts";
 
 const COOKIE = "second-look-id";
 const KEEP_DAYS = 90;
@@ -68,4 +69,5 @@ export async function deleteState(): Promise<void> {
   const store = await db();
   if (store && id) await store`delete from second_look_visitors where id_hash = ${hash(id)}`;
   for (const { name } of jar.getAll()) if (name.startsWith("second-look")) jar.delete(name);
+  jar.delete({ name: FLOW_COOKIE, path: "/api/tsenta" });
 }
