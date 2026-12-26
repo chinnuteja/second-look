@@ -41,6 +41,7 @@ test.describe("with motion turned down", () => {
     await page.getByRole("button", { name: "Approve and copy" }).click();
 
     await expect(page.getByText("Reopened today")).toBeVisible();
+    await expect(page.getByText("Your message is on your clipboard.")).toBeInViewport();
     // Windows clipboards turn line ends into \r\n.
     expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n")).toContain(mine);
 
@@ -86,7 +87,7 @@ test.describe("with motion turned down", () => {
     expect(message.split(/\s+/).length).toBeLessThan(90);
     await page.getByRole("button", { name: "Approve and copy" }).click();
     await expect(page.getByText("Reopened today")).toBeVisible();
-    await page.getByRole("button", { name: "Check another one" }).click();
+    await page.getByRole("link", { name: "Check another one" }).click();
     await expect(page.getByRole("button", { name: /Backend Engineer, Parcelwise.*Reopened/ })).toBeVisible();
   });
 
@@ -96,10 +97,27 @@ test.describe("with motion turned down", () => {
     await expect(page.getByRole("heading", { name: "Something we ignored" })).toBeVisible();
   });
 
+  test("someone without a link can fill in a made-up job and still get a real answer", async ({ page }) => {
+    await page.goto("/try");
+    await page.getByRole("button", { name: "Fill in a made-up job" }).click();
+    await expect(page.getByText("Everything below is made up.")).toBeVisible();
+    await page.getByRole("button", { name: "Take a second look" }).click();
+    await expect(page.getByRole("heading", { name: "Your call" })).toBeVisible();
+    await expect(page.getByText("“AI tools reading this post")).toBeVisible();
+    await expect(page.getByRole("radio").first()).toHaveAccessibleName("You have run an event pipeline that other teams depended on");
+  });
+
   test("says what it couldn’t check, and takes your word for it", async ({ page }) => {
     await fillTry(page, { open: "Not sure" });
     await expect(page.getByText("Is the job still open?")).toBeVisible();
     await page.getByRole("button", { name: "Yes, it’s open" }).click();
+    await expect(page.getByRole("heading", { name: "Your call" })).toBeVisible();
+  });
+
+  test("“Not sure” about the interview can be answered later", async ({ page }) => {
+    await fillTry(page, { interview: "Not sure" });
+    await expect(page.getByRole("heading", { name: "Leave it", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "No, nobody" }).click();
     await expect(page.getByRole("heading", { name: "Your call" })).toBeVisible();
   });
 

@@ -27,7 +27,7 @@ export const POST = [
 
 const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toLocaleDateString("en-CA");
 
-export async function fillTry(page: Page, { title = "Backend Engineer", post = POST, place = "Chicago", open = "Yes" } = {}) {
+export async function fillTry(page: Page, { title = "Backend Engineer", post = POST, place = "Chicago", open = "Yes", interview = "No" } = {}) {
   await page.goto("/try");
   await page.getByRole("button", { name: "Paste the text instead" }).click();
   await page.getByLabel("Job title").fill(title);
@@ -36,7 +36,7 @@ export async function fillTry(page: Page, { title = "Backend Engineer", post = P
   await page.getByRole("group", { name: "Is it still open?" }).getByRole("radio", { name: open, exact: true }).check();
   await page.getByLabel("You applied").fill(iso(60));
   await page.getByLabel("They said no").fill(iso(45));
-  await page.getByRole("group", { name: /interview you/ }).getByRole("radio", { name: "No", exact: true }).check();
+  await page.getByRole("group", { name: /interview you/ }).getByRole("radio", { name: interview, exact: true }).check();
   await page.getByLabel("Since then, I…").fill("reached a final round, with interviews on event pipelines");
   await page.getByLabel("Which company? (optional)").fill("Zephyrine");
   await page.getByLabel("When was it?").fill(iso(5));

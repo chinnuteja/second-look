@@ -4,14 +4,22 @@ test.use({ contextOptions: { reducedMotion: "reduce" } });
 const rows = async () => (await (await fetch("http://127.0.0.1:3313/rows")).json()) as Array<{ id_hash: string; state: { own: unknown[] } }>;
 
 test("the AI reads the post, the answer is saved on the server, and deleting removes it", async ({ page, context }) => {
-  await fillTry(page, { title: "Pipeline Engineer" });
+  const title = `Pipeline Engineer ${Math.random().toString(36).slice(2, 8)}`; // Its own row, however many copies run.
+  await fillTry(page, { title });
   await expect(page.getByRole("heading", { name: "Worth reopening" })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("You chose this line yourself")).toHaveCount(0);
   await expect(page.getByText("“You have run event pipelines that many teams depend on”").first()).toBeVisible();
-  const saved = () => rows().then((all) => all.filter((r) => JSON.stringify(r.state).includes("Pipeline Engineer")).length);
+  const saved = () => rows().then((all) => all.filter((r) => JSON.stringify(r.state).includes(title)).length);
   await expect.poll(saved).toBe(1);
-  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await expect.poll(() => page.evaluate(() => localStorage.length)).toBe(0);
   await page.reload();
+  await expect(page.getByRole("heading", { name: "Worth reopening" })).toBeVisible();
+
+  // Leaving in the middle of a change must not lose it, or make a second row.
+  await page.getByLabel("Message", { exact: true }).fill("A last change, right before leaving");
+  await page.reload();
+  await expect(page.getByLabel("Message", { exact: true })).toHaveValue("A last change, right before leaving");
+  await expect.poll(saved).toBe(1);
   await expect(page.getByRole("heading", { name: "Worth reopening" })).toBeVisible();
 
   await page.getByRole("button", { name: "Delete my data" }).click();
