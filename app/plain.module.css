@@ -1,0 +1,12 @@
+.plain {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-height: 60svh;
+  padding-top: 12vh;
+}
+.plain h1 {
+  max-width: 12em;
+  font-size: clamp(2.25rem, 9.6vw, 3.5rem);
+  line-height: 1.04;
+}
