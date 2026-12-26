@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { localToday, type Approval, type Day, type Evidence, type Judgement, type Person, type Rejection } from "@/engine";
+import { localToday, type Approval, type CheckId, type Day, type Evidence, type Judgement, type Person, type Rejection } from "@/engine";
 
 /** A case the visitor brought themselves, from /try or from Tsenta. */
 export interface OwnCase {
@@ -22,6 +22,8 @@ export interface State {
   drafts: Record<string, string>;
   /** Keyed by evidence id, then rejection id. */
   judgements: Record<string, Record<string, Judgement>>;
+  /** What the visitor told us about example jobs the post left unclear. */
+  answers: Record<string, Partial<Record<CheckId, boolean>>>;
   me: Person | null;
   own: OwnCase[];
 }
@@ -33,6 +35,7 @@ export const EMPTY: State = {
   approvals: {},
   drafts: {},
   judgements: {},
+  answers: {},
   me: null,
   own: [],
 };
@@ -60,7 +63,9 @@ function save() {
   if (remote) {
     clearTimeout(saving);
     saving = setTimeout(() => {
-      void fetch("/api/state", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(state), keepalive: true }).catch(() => {});
+      const body = JSON.stringify(state);
+      // Browsers refuse keepalive requests over 64 KB, and a full import is bigger than that.
+      void fetch("/api/state", { method: "PUT", headers: { "content-type": "application/json" }, body, keepalive: body.length < 20_000 }).catch(() => {});
     }, 400);
     return;
   }

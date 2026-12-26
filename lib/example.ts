@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { exampleEvidence, exampleRejections, person } from "@/data/example";
 import { savedJudgement } from "@/data/saved-judgements";
-import { review, type Day, type Evidence, type Review } from "@/engine";
+import { review, withAnswer, type CheckId, type Day, type Evidence, type Review } from "@/engine";
 import { useStore, type State } from "./store";
 
 export interface Example {
@@ -15,7 +15,9 @@ export interface Example {
 
 /** The example, checked again by the engine whenever anything changes. */
 export function runExample(state: State, today: Day): Example {
-  const rejections = exampleRejections(today);
+  const rejections = exampleRejections(today).map((r) =>
+    Object.entries(state.answers[r.id] ?? {}).reduce((x, [check, yes]) => withAnswer(x, check as CheckId, yes), r),
+  );
   const byId = new Map(rejections.map((r) => [r.id, r]));
   const all = [...exampleEvidence(today), ...state.ownNews];
   const evidence = all.filter((e) => state.news.includes(e.id));

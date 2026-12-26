@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ judgements: Object.fromEntries(answers) });
   } catch (error) {
     // The kind of failure is useful. The content of the request is nobody's business.
-    console.error("judge failed:", error instanceof Error ? error.constructor.name : "unknown");
+    console.error("judge failed, status:", (error as { status?: number }).status ?? "no answer");
     return NextResponse.json({ error: "unavailable" }, { status: 502 });
   }
 }

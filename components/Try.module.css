@@ -1,0 +1,107 @@
+.try {
+  display: grid;
+  gap: 44px;
+  padding-top: 12px;
+}
+.intro h1,
+.imported h1 {
+  font-size: clamp(2.25rem, 9.6vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.intro p {
+  max-width: 34em;
+  margin-top: 16px;
+}
+.earlier {
+  margin-top: 40px;
+}
+.earlier h2 {
+  margin-bottom: 10px;
+  font-size: 1.375rem;
+}
+.earlier button {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 0;
+  border: 0;
+  border-top: 1px solid var(--hair);
+  background: none;
+  text-align: left;
+}
+.earlier button:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.earlier small {
+  flex: none;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+
+.imported {
+  display: grid;
+  gap: 40px;
+  max-width: 720px;
+}
+.wait {
+  min-height: 80svh;
+}
+.back button {
+  display: inline-flex;
+  align-items: center;
+}
+.trouble {
+  margin-bottom: 20px;
+  padding-left: 16px;
+  border-left: 3px solid var(--ink);
+}
+
+.reading {
+  max-width: 640px;
+  min-height: 60svh;
+  padding-top: 24px;
+}
+.reading h1 {
+  font-size: clamp(2rem, 9vw, 3.25rem);
+}
+.progress {
+  height: 26px;
+  margin: 28px 0 16px;
+  background: var(--band);
+  position: relative;
+  overflow: hidden;
+}
+/* The line, looking for its window. */
+.progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 26%;
+  border-inline: 1.5px solid var(--ink);
+  animation: look 2.6s ease-in-out infinite alternate;
+}
+@keyframes look {
+  from {
+    transform: translateX(-10%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@media (min-width: 900px) {
+  .try {
+    grid-template-columns: 5fr 6fr;
+    gap: 96px;
+    padding-top: 32px;
+  }
+  .intro {
+    position: sticky;
+    top: 40px;
+    align-self: start;
+  }
+}

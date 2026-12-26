@@ -31,6 +31,7 @@ export function ExampleCase({ id, today: serverToday }: { id: string; today: Day
       onDraft={(text) => update((st) => ({ drafts: text === null ? without(st.drafts, id) : { ...st.drafts, [id]: text } }))}
       onApprove={(message) => update((st) => ({ approvals: { ...st.approvals, [id]: { on: today, message } } }))}
       onUndo={() => update((st) => ({ approvals: without(st.approvals, id) }))}
+      onConfirm={(check, yes) => update((st) => ({ answers: { ...st.answers, [id]: { ...st.answers[id], [check]: yes } } }))}
       onChooseLine={(quote) =>
         found.evidence &&
         update((st) => ({

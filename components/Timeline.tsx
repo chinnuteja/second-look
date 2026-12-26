@@ -17,7 +17,7 @@ function flagsFor({ rejection: r, evidence, window }: CaseReview, today: Day): F
     { day: r.rejectedOn, label: "They said no" },
   ];
   r.listing.runs.forEach((run, i) => {
-    if (i > 0) flags.push({ day: run.from, label: "Posted again" });
+    if (i > 0 || run.from > r.rejectedOn) flags.push({ day: run.from, label: "Posted again" });
     if (run.to && run.to > r.appliedOn) flags.push({ day: run.to, label: "Job closed" });
   });
   if (evidence) flags.push({ day: evidence.on, label: NEWS_SHORT[evidence.kind], strong: true });

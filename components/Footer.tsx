@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { connectStorage, deleteEverything } from "@/lib/store";
 import s from "./Shell.module.css";
 
 export function Footer({ storesOnServer }: { storesOnServer: boolean }) {
+  const path = usePathname();
   const [status, setStatus] = useState<"" | "done" | "failed">("");
 
   useEffect(() => void connectStorage(storesOnServer), [storesOnServer]);
@@ -30,9 +32,11 @@ export function Footer({ storesOnServer }: { storesOnServer: boolean }) {
         </p>
       </div>
       <div>
-        <p>
-          <Link href="/tsenta">How this could fit inside Tsenta</Link>
-        </p>
+        {path !== "/tsenta" && (
+          <p>
+            <Link href="/tsenta">How this could fit inside Tsenta</Link>
+          </p>
+        )}
         <p className="quiet">Independent concept, not affiliated with Tsenta.</p>
       </div>
     </footer>

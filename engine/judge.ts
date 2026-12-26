@@ -69,20 +69,19 @@ export function verifyJudgement(raw: RawJudgement, cleanPost: string, by: Judged
 }
 
 const ASKS = /\b(experience|you(?:'|’)?(?:ve|ll|'re| have| will| are)?|build|built|design|own|knowledge|familiar|comfortable|worked|understand|ability|skills?|write|ship|proficien|required?)\b/i;
-const NOT_WORK = /\b(benefits?|salary|equity|401|insurance|holiday|vacation|equal opportunity|accommodation|sponsor|privacy|apply|compensation|perks|stipend|parental|race|gender|disability|we are an?)\b/i;
+const NOT_WORK = /\b(visas?|immigration|our offices|benefits?|salary|equity|401|insurance|holiday|vacation|equal opportunity|accommodation|sponsor|privacy|apply|applying|applicants?|candidates?|compensation|perks|stipend|parental|race|gender|disability|we are an?|we encourage|our team is|(?:bachelor|master)(?:'|’)?s?|degree|minimum (?:education|years)|field of study|job level|must work from|hybrid policy|days (?:a|per) week)\b/i;
+/** "You may be a good fit if you have" introduces a list. It asks for nothing itself. */
+const LIST_INTRO = /(?::|\b(?:if you|if you have|you have|you will|you(?:'|’)ll|include|including))\s*$/i;
+const COMMON = new Set("with that this from have your will role work working team teams company reached final round built shipped finished internship months project which tested large interviews about into their them they were been more than across using used year years software".split(" "));
+const stems = (text: string) => (text.toLowerCase().match(/[\p{L}+#]{3,}/gu) ?? []).filter((w) => !COMMON.has(w)).map((w) => (w.length > 6 ? w.slice(0, 6) : w));
 
-/** Lines a person could reasonably pick when no AI is there to read the post. */
-export function linesToChoose(cleanPost: string, evidence: Evidence, limit = 8): string[] {
-  const words = new Set(evidence.detail.toLowerCase().match(/[\p{L}+#]{4,}/gu) ?? []);
+/** Lines a person could reasonably pick when no AI is there to read the post, closest to their news first. */
+export function linesToChoose(cleanPost: string, evidence: Evidence, limit = 5): string[] {
+  const words = new Set(stems(evidence.detail));
   return lines(cleanPost)
-    .filter((l) => l.length >= 24 && l.length <= 220 && ASKS.test(l) && !NOT_WORK.test(l))
-    .map((line, i) => ({
-      line,
-      i,
-      shared: (line.toLowerCase().match(/[\p{L}+#]{4,}/gu) ?? []).filter((w) => words.has(w)).length,
-    }))
+    .filter((l) => l.length >= 24 && l.length <= 220 && ASKS.test(l) && !NOT_WORK.test(l) && !LIST_INTRO.test(l))
+    .map((line, i) => ({ line, i, shared: new Set(stems(line).filter((w) => words.has(w))).size }))
     .sort((a, b) => b.shared - a.shared || a.i - b.i)
     .slice(0, limit)
-    .sort((a, b) => a.i - b.i)
     .map(({ line }) => line);
 }

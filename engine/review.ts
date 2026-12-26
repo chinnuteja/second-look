@@ -196,6 +196,13 @@ export function steps({ cases }: Review): Step[] {
 export const needsJudgement = ({ cases }: Review): Array<{ rejectionId: string; evidence: Evidence }> =>
   cases.flatMap((c) => (c.verdict.kind === "your_call" && c.evidence ? [{ rejectionId: c.rejection.id, evidence: c.evidence }] : []));
 
+/** The person knows something the post didn't say. Their word goes in as a fact, marked as theirs. */
+export function withAnswer(r: Rejection, check: CheckId, yes: boolean): Rejection {
+  if (check !== "open" && check !== "location" && check !== "permission" && check !== "level") return r;
+  const listing = check === "open" && yes && !r.listing.runs.length ? { ...r.listing, readable: true, runs: [{ from: r.appliedOn }] } : r.listing;
+  return { ...r, listing, confirmed: { ...r.confirmed, [check]: yes } };
+}
+
 /** Turn what someone typed into the end of "Since then, I ...". */
 export function tidyDetail(input: string): string {
   const text = input.replace(/\s+/g, " ").trim().replace(/^(since then,?\s*)?i(?:['’]ve| have)?\s+/i, "").replace(/[.!\s]+$/, "");

@@ -1,0 +1,157 @@
+.form {
+  display: grid;
+  gap: 48px;
+}
+.form section {
+  display: grid;
+  gap: 22px;
+  padding-top: 20px;
+  border-top: 1.5px solid var(--ink);
+}
+.form h2 {
+  font-size: 1.625rem;
+}
+
+.field > label,
+.choice legend {
+  display: block;
+  padding: 0;
+  font-weight: 600;
+}
+.hint {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 8px;
+  padding: 11px 13px;
+  border: 1.5px solid var(--quiet);
+  border-radius: 0;
+  background: var(--sheet);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field select {
+  padding-right: 40px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position: right 20px center, right 14px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+.field textarea {
+  display: block;
+  resize: vertical;
+}
+.field ::placeholder {
+  color: var(--quiet);
+  opacity: 0.85;
+}
+.field .small {
+  max-width: 120px;
+}
+.field[data-error] input,
+.field[data-error] textarea,
+.field[data-error] select {
+  border-color: var(--ink);
+  border-width: 2.5px;
+}
+.error {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.choice > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.choice label {
+  position: relative;
+  cursor: pointer;
+}
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice span {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--quiet);
+}
+.choice input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.choice input:focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.pair > * {
+  min-width: 0;
+}
+
+.job:empty {
+  display: none;
+}
+.found {
+  padding: 14px 16px;
+  background: var(--band);
+}
+.jobTitle {
+  font: 400 1.3125rem/1.25 var(--font-display), serif;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.echo {
+  margin-top: -10px;
+  color: var(--quiet);
+}
+.tick {
+  display: flex;
+  gap: 12px;
+  margin-top: -10px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.tick input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--ink);
+}
+.chosen {
+  margin-top: 8px;
+}
+.chosen li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--hair);
+}
+.submit {
+  display: grid;
+  gap: 12px;
+}
+.form section > :global(.textButton) {
+  justify-self: start;
+  margin-top: -14px;
+}

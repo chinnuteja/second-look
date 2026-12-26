@@ -9,13 +9,15 @@ import s from "./Results.module.css";
 const finding = (c: CaseReview, id: string) => c.checks.find((k) => k.id === id)?.finding ?? "";
 const deciding = (c: CaseReview) => c.checks.find((k) => k.result === "fail") ?? c.checks.find((k) => k.result === "unknown");
 
-function Worth({ c, today }: { c: CaseReview; today: string }) {
+type Href = (id: string) => string;
+
+function Worth({ c, today, href }: { c: CaseReview; today: string; href: Href }) {
   const { rejection: r, verdict, evidence, judgement } = c;
   const reopened = verdict.kind === "reopened";
   return (
     <article className={s.worth}>
       <h3>
-        <Link href={`/case/${r.id}`}>{r.title}</Link>
+        <Link href={href(r.id)}>{r.title}</Link>
       </h3>
       <p className="quiet">
         {r.company}
@@ -39,16 +41,19 @@ function Worth({ c, today }: { c: CaseReview; today: string }) {
           <dd>{finding(c, "open")}</dd>
         </div>
       </dl>
-      <Link href={`/case/${r.id}`} className="button" data-quiet={reopened ? "" : undefined} aria-label={`Open the case: ${r.title}, ${r.company}`}>
+      <Link href={href(r.id)} className="button" data-quiet={reopened ? "" : undefined}>
         {reopened ? "Reopened. See your message" : "Open this case"}
+        <span className="srOnly">
+          {r.title}, {r.company}
+        </span>
       </Link>
     </article>
   );
 }
 
-const Row = ({ c, text }: { c: CaseReview; text: string | undefined }) => (
+const Row = ({ c, text, href }: { c: CaseReview; text: string | undefined; href: Href }) => (
   <li>
-    <Link href={`/case/${c.rejection.id}`}>
+    <Link href={href(c.rejection.id)}>
       <span className={s.name}>
         {c.rejection.title}, {c.rejection.company}
       </span>
@@ -57,7 +62,15 @@ const Row = ({ c, text }: { c: CaseReview; text: string | undefined }) => (
   </li>
 );
 
-export function Results({ review, steps, evidence, onChangeNews }: { review: Review; steps: Step[]; evidence: Evidence[]; onChangeNews: () => void }) {
+interface Props {
+  review: Review;
+  steps: Step[];
+  evidence: Evidence[];
+  onChangeNews: () => void;
+  href?: Href;
+}
+
+export function Results({ review, steps, evidence, onChangeNews, href = (id) => `/case/${id}` }: Props) {
   const worth = worthReopening(review);
   const later = review.cases.filter((c) => c.verdict.kind === "next_week");
   const yours = review.cases.filter((c) => c.verdict.kind === "your_call");
@@ -70,7 +83,7 @@ export function Results({ review, steps, evidence, onChangeNews }: { review: Rev
         <section aria-labelledby="worth">
           <h2 id="worth">Worth reopening</h2>
           {worth.map((c) => (
-            <Worth key={c.rejection.id} c={c} today={review.today} />
+            <Worth key={c.rejection.id} href={href} c={c} today={review.today} />
           ))}
         </section>
       )}
@@ -98,7 +111,7 @@ export function Results({ review, steps, evidence, onChangeNews }: { review: Rev
           <p>These pass every plain check. Whether your news fits is a reading question, and no AI has read them. Open one and pick the line it answers.</p>
           <ul>
             {yours.map((c) => (
-              <Row key={c.rejection.id} c={c} text={finding(c, "open")} />
+              <Row key={c.rejection.id} href={href} c={c} text={finding(c, "open")} />
             ))}
           </ul>
         </section>
@@ -110,7 +123,7 @@ export function Results({ review, steps, evidence, onChangeNews }: { review: Rev
           <p>Two a week, at most. A few careful messages do more than many.</p>
           <ul>
             {later.map((c) => (
-              <Row key={c.rejection.id} c={c} text={finding(c, "relevance")} />
+              <Row key={c.rejection.id} href={href} c={c} text={finding(c, "relevance")} />
             ))}
           </ul>
         </section>
@@ -129,7 +142,7 @@ export function Results({ review, steps, evidence, onChangeNews }: { review: Rev
             </summary>
             <ul>
               {cases.map((c) => (
-                <Row key={c.rejection.id} c={c} text={reason === "unrelated" ? finding(c, "relevance") : deciding(c)?.finding} />
+                <Row key={c.rejection.id} href={href} c={c} text={reason === "unrelated" ? finding(c, "relevance") : deciding(c)?.finding} />
               ))}
             </ul>
           </details>

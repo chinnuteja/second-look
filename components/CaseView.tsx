@@ -275,7 +275,7 @@ function ChooseLine({ review, onChoose }: { review: CaseReview; onChoose: (quote
     <section className={s.choose} aria-labelledby="choose-title">
       <h2 id="choose-title">Which line does your news answer?</h2>
       <p>
-        You {secondPerson(evidence!.detail)}. No AI is reading posts on this copy, and we won’t pretend otherwise. If one of these lines asks for exactly
+        You {secondPerson(evidence!.detail)}. Nothing has read this post for you, and we won’t pretend it has. If one of these lines asks for exactly
         that, pick it. If you have to stretch, leave it.
       </p>
       <form

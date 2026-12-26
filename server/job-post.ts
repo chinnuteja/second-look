@@ -44,6 +44,7 @@ export function parseJobLink(input: string): JobRef | null {
     return null;
   }
   const { hostname: host, pathname: path } = url;
+  if (/%(2f|5c|00)/i.test(path)) return null; // No slashes hidden inside a name.
   const match = (pattern: string) => new RegExp(`^/${pattern}`, "i").exec(path);
 
   if (/^(boards|job-boards)(\.eu)?\.greenhouse\.io$/.test(host)) {

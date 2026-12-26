@@ -56,7 +56,7 @@ export function checkInterview({ hadInterview, rejectionSource }: Rejection): Ch
     : { ...base, result: "pass", finding: "You were turned down before anyone spoke to you." };
 }
 
-export function checkLocation({ confirmed, location }: Rejection, facts: PostFacts, person: Person): Check {
+export function checkLocation({ confirmed, location, post }: Rejection, facts: PostFacts, person: Person): Check {
   const id = "location" as const;
   if (confirmed?.location !== undefined) {
     return confirmed.location
@@ -100,11 +100,13 @@ export function checkLocation({ confirmed, location }: Rejection, facts: PostFac
     result: "unknown",
     finding: location
       ? `The post says “${location}”. We can’t tell if that works for you.`
-      : "The post doesn’t say where the job is.",
+      : post
+        ? "The post doesn’t say where the job is."
+        : "We don’t have the job post, so we can’t check the location.",
   };
 }
 
-export function checkPermission({ confirmed }: Rejection, facts: PostFacts, person: Person): Check {
+export function checkPermission({ post, confirmed }: Rejection, facts: PostFacts, person: Person): Check {
   const id = "permission" as const;
   if (confirmed?.permission !== undefined) {
     return confirmed.permission
@@ -130,7 +132,13 @@ export function checkPermission({ confirmed }: Rejection, facts: PostFacts, pers
   if (sponsorship?.value === "refused") return { ...base, result: "fail", finding: "You need sponsorship, and they don’t offer it." };
   if (sponsorship?.value === "citizens_only") return { ...base, result: "fail", finding: "The job is only open to citizens." };
   if (countries.length === 0) {
-    return { ...base, result: "unknown", finding: "The post doesn’t name a country, so we can’t tell if you need sponsorship." };
+    return {
+      ...base,
+      result: "unknown",
+      finding: post
+        ? "The post doesn’t name a country, so we can’t tell if you need sponsorship."
+        : "We don’t have the job post, so we can’t check work permission.",
+    };
   }
   return {
     ...base,

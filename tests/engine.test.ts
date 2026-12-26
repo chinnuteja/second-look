@@ -247,3 +247,18 @@ describe("the message", () => {
     ["Finished an internship", "finished an internship"],
   ])("tidies %s", (raw, tidy) => expect(tidyDetail(raw)).toBe(tidy));
 });
+
+describe("lines to choose without an AI", () => {
+  const post = [
+    "You may be a good fit if you have",
+    "You write clear documents for customers",
+    "Minimum education: Bachelor’s degree or equivalent experience",
+    "Experience running distributed systems in production",
+    "If you are applying for this role, you must work from the state you live in.",
+  ].join("\n");
+  const news = { id: "n", kind: "final_round", on: "2026-11-20", detail: "reached a final round, which tested distributed systems" } as const;
+  const found = linesToChoose(post, news);
+  it("puts the closest line first", () => expect(found[0]).toBe("Experience running distributed systems in production"));
+  it("leaves out list headings, degrees and rules for applying", () =>
+    expect(found).toEqual(["Experience running distributed systems in production", "You write clear documents for customers"]));
+});
