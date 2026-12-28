@@ -8,6 +8,7 @@ export function Header() {
   const path = usePathname();
   const example = path === "/" || path.startsWith("/case/");
   return (
+    <div className={path === "/" || path === "/tsenta" ? "night" : undefined}>
     <header className={s.header}>
       <Link href="/" className={s.mark}>
         <svg viewBox="0 0 30 12" width="30" height="12" aria-hidden="true">
@@ -17,7 +18,7 @@ export function Header() {
       </Link>
       {example && (
         <span className={s.example}>
-          Example data<span className={s.wide}>: an invented person and invented companies</span>
+          Example data<span className={s.wide}>: invented people and invented companies</span>
         </span>
       )}
       <nav aria-label="Main">
@@ -29,5 +30,6 @@ export function Header() {
         {path === "/try" ? <Link href="/">See the example</Link> : <Link href="/try">Try yours</Link>}
       </nav>
     </header>
+    </div>
   );
 }

@@ -24,7 +24,7 @@ export const GROUP: Record<LeaveReason, { title: string; about: string; next: st
   interviewed: {
     title: "They already interviewed you",
     about: "They met you and decided. Asking again so soon rarely helps.",
-    next: "A different role there is still fair to apply for.",
+    next: "If you reached the final round and the job is posted again weeks later, that changes.",
   },
   location: {
     title: "Somewhere you can’t work",
@@ -63,6 +63,12 @@ export const GROUP: Record<LeaveReason, { title: string; about: string; next: st
   },
 };
 
+/** With no news at all, the timing reason is not about when. There is just nothing to say yet. */
+export const groupFor = (reason: LeaveReason, hasNews: boolean): (typeof GROUP)[LeaveReason] =>
+  reason === "timing" && !hasNews
+    ? { title: "Nothing new to tell them", about: "The job is open, but nothing has changed since they said no.", next: "When something happens, tell us and we will check again." }
+    : GROUP[reason];
+
 /** "You reached a final round" */
 export const NEWS: Record<EvidenceKind, string> = {
   final_round: "You reached a final round",
@@ -93,6 +99,9 @@ export const CHECK_NAME = {
   contacted: "First time back",
   relevance: "Fits your news",
 } as const;
+
+/** When the job is what changed, two of the checks ask a different question. */
+export const CHECK_NAME_SEAT = { ...CHECK_NAME, open: "Open again", interview: "They know you", relevance: "Fits you" } as const;
 
 /** Keeps "Dec 17" on one line. */
 export const tidy = (text: string): string =>

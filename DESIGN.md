@@ -6,15 +6,17 @@
 
 Every job you applied to keeps running after the "no": the post stays up, closes, or comes back. Second Look draws that hidden part. When something new happens to you, we look for lines that are still running. Where the job is open *and* you have something new, there is a **window**, and we turn the light on in it.
 
-That one object, the line, is the whole interface. It appears at three sizes and always means the same thing:
+The product says this in three pictures, and each has one job.
 
-| Size | Where | What you read |
+| Picture | Where | What you get from it |
 |---|---|---|
-| A hair | The field of 84 | The shape of ten weeks of rejection |
-| A strip | The two results | Which part is still open |
-| A drawing | One case | Every date, and the window between them |
+| **The wall** | The opening, the seat story, the share image | 84 times "No". Two turn into "Not yet". Nobody needs a legend. |
+| **The line** | The results and each case | Every date, and the window between them |
+| **The junction** | The Tsenta page | Two people's lines and one seat: one leaves, the other gets in |
 
-It is real data at every size. Nothing in the field is decoration.
+All of it is real data. The wall is the engine's answer, one word for each job, and any word can be picked to see its reason.
+
+**Two ways a no changes.** Something new about you, or something new about the job. They get the same card and the same yellow, so the second one needs no explaining.
 
 ## Feeling
 
@@ -39,20 +41,23 @@ Paper is a cool green-grey, the colour of old ledger stock, not cream. Ink is a 
 | quiet | `#4C5F5E` | `#9DAEAA` | secondary text |
 | hair | `#BAC6BE` | `#314444` | rules, settled lines |
 | **light** | `#FFC42E` | `#FFC94A` | **only** a job that came back |
+| sage | `#CAD6CC` | `#1E3434` | a section that stands apart |
+| moss | `#7C9588` | `#58716A` | edges, "before", things not built yet |
+| night | `#14272A` | `#081011` | the opening and the closing, where one lit window is easy to find |
 
-There is one accent and it is daylight. It appears nowhere else: not on buttons, links, focus rings or the logo. In light mode it is sun on paper, always held by an ink edge so it never relies on colour alone. In dark mode it is a lit window at night. Red is not in the palette. A "no" is not an error.
+The last three are neighbours of the first greens, not new colours. There is one accent and it is daylight. It appears nowhere else: not on buttons, links, focus rings or the logo. In light mode it is sun on paper, always held by an ink edge so it never relies on colour alone. In dark mode it is a lit window at night. Red is not in the palette. A "no" is not an error.
 
 ## Space and shape
 
 - 4px base. Phone margin 20px. Text measure 34em at most.
 - Structure comes from rules and space, not boxes. Corners are square, because records have corners. A single sheet is allowed per screen, for the thing being read.
-- Desktop is a different layout, not a wider one: the field stands on the right at full height while the words move past it on the left.
+- Desktop is a different layout, not a wider one: the wall is 12 by 7 instead of 7 by 12, results stand side by side, and the junction runs across instead of down.
 
 ## Motion
 
 Things move only to show what changed.
 
-- **The count.** 84 falls to 2 one reason at a time: "41 have closed", "12 want a different level". The lines for that reason go quiet at the same moment. This is subtraction, shown.
+- **The count.** 84 falls to 2 one reason at a time: "41 have closed", "12 want a different level". The words for that reason go dark at the same moment. This is subtraction, shown.
 - **The light.** A window fills from the day of your news towards today, the direction of time.
 - **Reopening.** The broken line joins, then the light spreads across the record. One second, once. No confetti.
 - Only `transform`, `opacity` and `clip-path` are animated. Every step can be skipped, replayed or interrupted.

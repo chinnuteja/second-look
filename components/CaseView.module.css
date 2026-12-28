@@ -52,10 +52,16 @@
   color: var(--quiet);
 }
 .verdict h2 {
-  font: 600 1.0625rem/1.5 var(--font-text);
-  letter-spacing: 0;
+  font-size: 1.625rem;
+  letter-spacing: -0.022em;
+}
+[data-verdict="reopen"] .verdict,
+[data-verdict="reopened"] .verdict {
+  padding-left: 16px;
+  border-left: 6px solid var(--light);
 }
 .verdict p {
+  margin-top: 8px;
   max-width: 34em;
 }
 
@@ -93,10 +99,13 @@
 }
 .pair figure {
   padding-left: 16px;
-  border-left: 4px solid var(--ink);
+  border-left: 6px solid var(--ink);
+}
+.pair figure[data-new] {
+  border-left-color: var(--light);
 }
 .pair figure:first-child {
-  border-left-color: var(--hair);
+  border-left-color: var(--moss);
 }
 .pair figcaption {
   color: var(--quiet);
@@ -154,6 +163,10 @@
   border-top: 1px solid var(--hair);
 }
 
+.tally {
+  margin-top: 4px;
+  color: var(--quiet);
+}
 .checks ul {
   margin-top: 16px;
 }
@@ -216,7 +229,11 @@
     padding: 40px 36px 28px;
   }
   .verdict {
-    padding-top: 8px;
+    align-self: start;
+    margin-top: 6px;
+  }
+  .verdict h2 {
+    font-size: 1.875rem;
   }
   .record figure {
     padding: 0 36px 30px;

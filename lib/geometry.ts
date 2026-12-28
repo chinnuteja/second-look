@@ -23,6 +23,8 @@ export interface LineShape {
   waiting: Span;
   /** The part nobody looks at: the job still up after the no. */
   after: Span[];
+  /** Between two posts of the same job: it was gone. */
+  shut: Span[];
   /** Open, and you have something new. */
   light: Span | null;
   /** From today to the deadline, or a fade when there is none. */
@@ -36,6 +38,10 @@ export function shapeOf({ rejection: r, window }: CaseReview, today: Day, d: Dom
       .map((run) => ({ from: run.from > r.rejectedOn ? run.from : r.rejectedOn, to: run.to ?? today }))
       .filter((run) => run.to > run.from)
       .map((run) => span(run.from, run.to, d)),
+    shut: r.listing.runs.flatMap((run, i) => {
+      const next = r.listing.runs[i + 1];
+      return run.to && next && next.from > r.rejectedOn ? [span(run.to > r.rejectedOn ? run.to : r.rejectedOn, next.from, d)] : [];
+    }),
     light: window && span(window.from, today, d),
     ahead: window && { ...span(today, window.closesOn ?? d.end, d), known: Boolean(window.closesOn) },
   };

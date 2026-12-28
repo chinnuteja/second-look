@@ -1,56 +1,50 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Junction } from "@/components/Junction";
 import s from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Inside Tsenta",
-  description: "Where a second look would sit in the job search, and what it would read.",
+  description: "One person’s no is another person’s yes. Where a second look would sit in Tsenta, for people and then for companies.",
 };
-
-/** One line, from finding a job to getting it back. The whole page is this drawing and a few sentences. */
-const LINE = [
-  { kind: "work", name: "Find" },
-  { kind: "work", name: "Tailor" },
-  { kind: "work", name: "Apply" },
-  { kind: "work", name: "Track", reads: "Applications and their stages" },
-  { kind: "no", name: "They said no", reads: "The email, and a job post that is often still open" },
-  { kind: "light", name: "Something new", reads: "An interview somewhere else" },
-  { kind: "look", name: "Second Look", reads: "Every old no, checked again" },
-  { kind: "back", name: "Reopened", reads: "One message, approved by you" },
-] as const;
 
 export default function TsentaPage() {
   return (
-    <main id="main" className={s.page}>
-      <h1>One more step, after Track</h1>
-      <p className={s.lead}>
-        Tsenta already sees every application, stage and rejection email. So it can notice this first: an interview in one application is new evidence for all the
-        others.
-      </p>
-
-      <ol className={s.line}>
-        {LINE.map((step) => (
-          <li key={step.name} data-kind={step.kind}>
-            <i aria-hidden="true" />
-            <div>
-              <b>{step.name}</b>
-              {"reads" in step && <span>{step.reads}</span>}
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <div className={s.notes}>
-        <p>Plain checks run first. AI only reads the jobs that pass. At most two come back in a week, and most weeks it should say “Leave it”.</p>
-        <div>
-          <p>It needs read access only. Nothing here applies or sends.</p>
-          <p className={s.see}>
-            <Link href="/">See it happen</Link>
-          </p>
+    <main id="main" data-wide="">
+      <section className={`night ${s.hero}`} aria-label="The idea">
+        <div className="wrap">
+          <header className={s.top}>
+            <h1>One person’s no is another person’s yes.</h1>
+            <p>Someone turns an offer down, and the job is posted again. The person who came second may still want it, and may never hear.</p>
+          </header>
+          <Junction />
         </div>
-        <p>
-          <b>Later:</b> reopening is free for the company. A good conversation can lead to one of Tsenta’s paid finalists.
-        </p>
+      </section>
+
+      <div className={`wrap ${s.below}`}>
+        <ol className={s.steps}>
+          <li>
+            <span>Now</span>
+            <h2>Something new about you</h2>
+            <p>An interview in one application is news for every old no. Tsenta already tracks both.</p>
+          </li>
+          <li>
+            <span>Next</span>
+            <h2>Something new about the job</h2>
+            <p>The same job is posted again. Tsenta already tracks who interviewed for it, so it could tell them first.</p>
+          </li>
+          <li>
+            <span>Then</span>
+            <h2>The employer side</h2>
+            <p>You say you’re building it. It could open with this: people a company already met, who still want the job.</p>
+          </li>
+        </ol>
+        <div className={s.promise}>
+          <p>It only reads. It never says who turned an offer down. Nothing is sent without a yes.</p>
+          <Link href="/" className="button">
+            See it work
+          </Link>
+        </div>
       </div>
     </main>
   );

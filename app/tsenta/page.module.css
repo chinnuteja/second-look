@@ -1,223 +1,91 @@
-.page {
-  padding-top: 12px;
+.hero {
+  padding-bottom: 48px;
 }
-.page h1 {
-  max-width: 11em;
-  font-size: clamp(2.25rem, 9.6vw, 4rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-}
-.lead {
-  max-width: 34em;
-  margin-top: 16px;
-}
-
-/* On a phone the line runs down the page. */
-.line {
-  margin-top: 40px;
-  --track: 72px;
-}
-.line li {
-  position: relative;
+.top {
   display: grid;
-  grid-template-columns: var(--track) 1fr;
-  gap: 20px;
-  min-height: 62px;
+  gap: 14px;
+  padding: 8px 0 32px;
 }
-.line li > div {
-  padding-bottom: 20px;
+.top h1 {
+  max-width: 9em;
+  font-size: clamp(2.25rem, 10.4vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.034em;
 }
-.line b,
-.line span {
-  display: block;
-}
-.line b {
-  font: 400 1.375rem/1.2 var(--font-display), serif;
-  letter-spacing: -0.015em;
-}
-.line span {
-  margin-top: 3px;
+.top p {
+  max-width: 32em;
   color: var(--quiet);
 }
-.line i {
-  position: relative;
-  display: block;
-}
-.line i::before,
-.line i::after {
-  content: "";
-  position: absolute;
-}
 
-/* Work: the solid line. */
-[data-kind="work"] i::before {
-  inset: 0 auto 0 calc(50% - 3px);
-  width: 6px;
-  background: var(--ink);
+.below {
+  padding-top: 56px;
 }
-.line [data-kind="work"]:first-child i::before {
-  top: 6px;
-}
-.line [data-kind="work"]:nth-child(-n + 3) {
-  min-height: 46px;
-}
-[data-kind="work"] i::after {
-  left: calc(50% - 8px);
-  top: 8px;
-  width: 16px;
-  height: 6px;
-  background: var(--ink);
-}
-
-/* No: the line stops. */
-[data-kind="no"] i::before {
-  inset: 0 0 auto;
-  height: 6px;
-  background: var(--ink);
-}
-[data-kind="no"] i::after {
-  inset: 0;
-  background: var(--band);
-}
-[data-kind="no"] i::after {
-  top: 6px;
-}
-.line [data-kind="no"] {
-  min-height: 150px;
-}
-.line [data-kind="light"],
-.line [data-kind="look"] {
-  min-height: 84px;
-}
-
-/* The window. */
-[data-kind="light"] i::before,
-[data-kind="look"] i::before,
-[data-kind="back"] i::before {
-  inset: 0;
-  background: var(--light);
-  border: 1.5px solid var(--light-edge);
-}
-[data-kind="light"] i::before {
-  border-bottom: 0;
-}
-[data-kind="look"] i::before {
-  border-block: 0;
-}
-[data-kind="back"] i::before {
-  border-top: 0;
-}
-.line [data-kind="back"] {
-  min-height: 96px;
-}
-
-/* And the line goes on. */
-[data-kind="back"] i::after {
-  inset: 0 auto -44px calc(50% - 3px);
-  width: 6px;
-  z-index: 1;
-  background: linear-gradient(var(--on-light) 96px, var(--ink) 96px calc(100% - 26px), transparent);
-  transform-origin: top;
-  animation: goOn 0.9s 0.5s var(--ease) backwards;
-}
-@keyframes goOn {
-  from {
-    transform: scale(var(--from-x, 1), var(--from-y, 0));
-  }
-}
-
-.see {
-  margin-top: 12px;
-}
-.notes {
+.steps {
   display: grid;
-  gap: 16px;
-  max-width: 34em;
-  margin-top: 76px;
+  gap: 32px;
+}
+.steps li {
+  padding-top: 16px;
+  border-top: 6px solid var(--ink);
+}
+/* The part that does not exist yet is drawn as what it is. */
+.steps li:nth-child(2) {
+  border-top-color: var(--moss);
+}
+.steps li:nth-child(3) {
+  border-top: 6px dotted var(--moss);
+}
+.steps span {
+  color: var(--quiet);
+}
+.steps h2 {
+  margin-top: 2px;
+  font-size: 1.75rem;
+  letter-spacing: -0.024em;
+}
+.steps p {
+  max-width: 30em;
+  margin-top: 10px;
+}
+.promise {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+}
+.promise p {
+  max-width: 46em;
 }
 
-/* With room, it runs across, like every other line in the product. */
 @media (min-width: 900px) {
-  .page {
-    padding-top: 32px;
+  .hero {
+    padding-bottom: 72px;
   }
-  .lead {
-    font-size: 1.1875rem;
-  }
-  .line {
-    --track: 112px;
-    display: grid;
-    grid-template-columns: 0.62fr 0.72fr 0.7fr 1.35fr 2.1fr 1.3fr 1.3fr 1.45fr;
-    margin: 56px 0 0;
-  }
-  .line li,
-  .line li:nth-child(n) {
-    display: block;
-    min-height: 0;
-  }
-  .line i {
-    height: var(--track);
-  }
-  .line li > div {
-    padding: 16px 16px 0 0;
-  }
-  .line b {
-    font-size: 1.3125rem;
-  }
-  .line span {
-    font-size: 0.9375rem;
-  }
-  [data-kind="work"] i::before,
-  .line [data-kind="work"]:first-child i::before {
-    inset: calc(50% - 3px) 0 auto;
-    width: auto;
-    height: 6px;
-  }
-  [data-kind="work"] i::after {
-    left: 0;
-    top: calc(50% - 8px);
-    width: 6px;
-    height: 16px;
-  }
-  [data-kind="no"] i::before {
-    inset: 0 auto 0 0;
-    width: 6px;
-    height: auto;
-  }
-  [data-kind="no"] i::after {
-    inset: 0;
-    left: 6px;
-  }
-  [data-kind="light"] i::before {
-    border-bottom: 1.5px solid var(--light-edge);
-    border-right: 0;
-  }
-  [data-kind="look"] i::before {
-    border-block: 1.5px solid var(--light-edge);
-    border-inline: 0;
-  }
-  [data-kind="back"] i::before {
-    border-top: 1.5px solid var(--light-edge);
-    border-left: 0;
-  }
-  [data-kind="back"] i::after {
-    --from-x: 0;
-    --from-y: 1;
-    inset: calc(50% - 3px) calc(-1 * var(--gutter)) auto 0;
-    width: auto;
-    height: 6px;
-    background: linear-gradient(90deg, var(--on-light) calc(100% - var(--gutter)), var(--ink) calc(100% - var(--gutter)) calc(100% - 12px), transparent);
-    transform-origin: left;
-  }
-  .notes {
-    grid-template-columns: repeat(3, 1fr);
+  .top {
+    grid-template-columns: 1fr 25em;
+    align-items: end;
     gap: 48px;
-    max-width: none;
-    margin-top: 64px;
+    padding: 4px 0 52px;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-kind="back"] i::after {
-    animation: none;
+  .top h1 {
+    max-width: 11em;
+    font-size: clamp(3rem, 4.7vw, 4.25rem);
+  }
+  .below {
+    padding-top: 80px;
+  }
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+  }
+  .steps h2 {
+    font-size: 1.875rem;
+  }
+  .promise {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    margin-top: 64px;
   }
 }

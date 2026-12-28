@@ -9,16 +9,21 @@ const place = ({ left, width }: Span): CSSProperties => ({ left: `${left}%`, wid
  * Solid while the person was waiting, a pale band while the job stayed open
  * without them, and light where it is open and they have something new.
  */
-export function Line({ shape, size, reopened = false }: { shape: LineShape; size: "hair" | "strip" | "drawing"; reopened?: boolean }) {
+export function Line({ shape, reopened = false }: { shape: LineShape; reopened?: boolean }) {
   return (
-    <span className={`${s.line} ${s[size]}`} data-reopened={reopened || undefined} aria-hidden="true">
+    <span className={s.line} data-reopened={reopened || undefined} aria-hidden="true">
       {shape.after.map((run) => (
         <i key={run.left} className={s.after} style={place(run)}>
-          {size === "drawing" && run.width > 28 && "Job open"}
+          {run.width > 26 && "Job open"}
+        </i>
+      ))}
+      {shape.shut.map((gap) => (
+        <i key={gap.left} className={s.shut} style={place(gap)}>
+          {gap.width > 20 && "Job closed"}
         </i>
       ))}
       <i className={s.waiting} style={place(shape.waiting)} />
-      {size !== "hair" && shape.light && (
+      {shape.light && (
         <i className={s.joined} style={place({ left: shape.waiting.left + shape.waiting.width, width: shape.light.left - shape.waiting.left - shape.waiting.width })} />
       )}
       {shape.ahead && <i className={s.ahead} data-known={shape.ahead.known} style={place(shape.ahead)} />}

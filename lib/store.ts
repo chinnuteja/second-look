@@ -6,7 +6,8 @@ import { localToday, type Approval, type CheckId, type Day, type Evidence, type 
 /** A case the visitor brought themselves, from /try or from Tsenta. */
 export interface OwnCase {
   rejection: Rejection;
-  evidence: Evidence;
+  /** Missing when the job is what changed, and nothing about the person has to. */
+  evidence?: Evidence;
   judgement?: Judgement;
   message?: { subject: string; body: string };
   from: "try" | "tsenta";

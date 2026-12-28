@@ -26,6 +26,27 @@ Each round: every screen and state at 390 and 1440, light and dark, from the pro
 4. "This copy has no AI connected" was written for developers.
 5. `/try` was blank on a slow phone until everything had loaded. Its words now show in 0.8 seconds instead of 2.3, on slow 4G with a slowed processor.
 
+## Round 4: the first ten seconds, rebuilt
+
+1. The opening was 84 thin lines that needed a legend. It is now 84 "No"s, and two turn into "Not yet".
+2. Nothing on the first screen said what the product does. One sentence does now.
+3. On a wide screen, half the results page was empty. Results, reasons and the second story use the full width.
+4. The drawings in the results had no labels. They now show the same dates as the case page.
+5. The answer on the case page was set in small bold text beside the title. It is a headline now.
+
+## Round 5, the new screens
+
+1. "Not yet" pushed its whole column wider and covered its neighbour.
+2. In dark mode the seat section and its card were the same colour.
+3. "Skip" was below the fold on a short phone.
+4. "No, thanks." touched the line it belongs to.
+5. On a phone, the way to the Tsenta page was at the very end again. It now follows the seat story.
+
+## Found by measuring
+
+- Reading places tried about 150 patterns on every post. It now looks for the letters first. The answers are the same on 2,383 test texts.
+- The ticking number in the opening redrew the whole page on every frame. It now redraws only itself.
+
 ## Found by tests along the way
 
 - `/try` crashed in current Chrome, where scrolling returns a promise. Found by opening it in a browser.
@@ -33,3 +54,5 @@ Each round: every screen and state at 390 and 1440, light and dark, from the pro
 - With a database, a large import was never saved, because it used a kind of request that browsers cap at 64 KB.
 - "Not sure" about an interview ended in "Leave it" with no way to answer later. You can now answer it on the case.
 - With a database, reloading right after a change could lose that change. The browser now keeps it until the server has confirmed it.
+- The editor missed "never joined" as a guess, because it only knew "never join".
+- If a job closed again after a message was approved, the page would have crashed. The approved message now stays.

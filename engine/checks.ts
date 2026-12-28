@@ -1,7 +1,7 @@
 import { ago, daysBetween, short, span } from "./dates.ts";
 import { countryName, findPlaces } from "./places.ts";
 import { placeLabel, type PostFacts } from "./read-post.ts";
-import type { Check, Day, Evidence, Listing, Person, Rejection } from "./types.ts";
+import type { Check, Day, Evidence, Listing, Person, Rejection, Seat } from "./types.ts";
 
 /** Someone one year short of the number in the post is still worth a look. */
 export const STRETCH_YEARS = 1;
@@ -13,6 +13,18 @@ export const isOpen = (listing: Listing, today: Day): boolean => {
   const last = listing.runs.at(-1);
   return Boolean(last && !last.to && !(listing.closesOn && listing.closesOn < today));
 };
+
+/** Back up within two weeks means they are still looking. Longer than that, somebody had been chosen. */
+export const SEAT_DAYS = 14;
+
+/** Did they reach the last round for a job that has now come back? */
+export function seatOpenAgain({ finalRound, listing, confirmed, rejectedOn }: Rejection, today: Day): Seat | null {
+  const last = listing.runs.at(-1);
+  if (!finalRound || !last || !isOpen(listing, today) || confirmed?.open === false) return null;
+  if (daysBetween(rejectedOn, last.from) < SEAT_DAYS) return null;
+  const closedOn = listing.runs.at(-2)?.to;
+  return { againOn: last.from, ...(closedOn ? { closedOn } : {}) };
+}
 
 export function checkOpen({ listing, confirmed, rejectedOn }: Rejection, today: Day): Check {
   const source = `Job page, read ${ago(listing.checkedOn, today)}`;
@@ -46,8 +58,9 @@ export function checkOpen({ listing, confirmed, rejectedOn }: Rejection, today: 
   return { ...base, result: "pass", finding: `The job is still open.${closing}` };
 }
 
-export function checkInterview({ hadInterview, rejectionSource }: Rejection): Check {
+export function checkInterview({ hadInterview, rejectionSource }: Rejection, seat: Seat | null = null): Check {
   const base = { id: "interview" as const, source: rejectionSource };
+  if (seat) return { ...base, result: "pass", finding: "You reached the final round, so they already know you." };
   if (hadInterview === null) {
     return { ...base, result: "unknown", finding: "We don’t know if you had an interview first." };
   }
@@ -182,8 +195,9 @@ export function checkLevel({ title, post, confirmed }: Rejection, facts: PostFac
   return { ...base, result: "pass", finding: "Nothing in the post rules out your level." };
 }
 
-export function checkTiming({ rejectedOn }: Rejection, evidence: Evidence[]): Check {
+export function checkTiming({ rejectedOn }: Rejection, evidence: Evidence[], seat: Seat | null = null): Check {
   const base = { id: "timing" as const, source: "The dates of both" };
+  if (seat) return { ...base, result: "pass", finding: `The job came back ${span(daysBetween(rejectedOn, seat.againOn))} after they said no.` };
   const after = evidence.filter((e) => e.on > rejectedOn).sort((a, b) => (a.on < b.on ? 1 : -1))[0];
   if (after) {
     return { ...base, result: "pass", finding: `Your news came ${span(daysBetween(rejectedOn, after.on))} after they said no.` };

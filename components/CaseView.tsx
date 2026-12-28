@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { composeMessage, factsFor, linesToChoose, long, readPost, secondPerson, type Approval, type CaseReview, type Check, type Day, type LeaveReason, type Person } from "@/engine";
-import { CHECK_NAME, GROUP, newsTitle, tidy } from "@/lib/copy";
+import { CHECK_NAME, CHECK_NAME_SEAT, groupFor, newsTitle, tidy } from "@/lib/copy";
 import s from "./CaseView.module.css";
 import { MessageEditor } from "./MessageEditor";
 import { Timeline } from "./Timeline";
@@ -17,7 +17,7 @@ const MARK: Record<Check["result"], { path: string; label: string }> = {
 /** Some posts put a whole paragraph in one line. The full text is one tap away, below. */
 const clip = (quote: string) => (quote.length <= 130 ? quote : `${quote.slice(0, 120).replace(/[\s,;:]+\S*$/, "")}…`);
 
-function CheckRow({ check }: { check: Check }) {
+function CheckRow({ check, name }: { check: Check; name: string }) {
   const mark = MARK[check.result];
   return (
     <li className={s.check} data-result={check.result}>
@@ -25,7 +25,7 @@ function CheckRow({ check }: { check: Check }) {
         <path d={mark.path} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
       </svg>
       <div>
-        <h3>{CHECK_NAME[check.id]}</h3>
+        <h3>{name}</h3>
         <p>{tidy(check.finding)}</p>
         {check.source && (
           <p className={s.source}>
@@ -69,13 +69,14 @@ function JobPost({ review }: { review: CaseReview }) {
   );
 }
 
-function headline({ verdict, checks, evidence, rejection: r }: CaseReview): string {
+function headline({ verdict, checks, evidence, seat, rejection: r }: CaseReview): string {
   const first = (id: Check["id"]) => checks.find((c) => c.id === id)!;
   switch (verdict.kind) {
     case "reopened":
       return "Send your message when you’re ready. If they say no again, that is an answer too, and you can let this one rest.";
     case "reopen":
     case "next_week": {
+      if (seat) return `You reached the final round, and they said no. ${first("open").finding} So the seat is open, and they have already met you.`;
       const before = r.hadInterview === false ? "They said no before anyone spoke to you." : "They said no.";
       return `${before} Since then, you ${secondPerson(evidence!.detail)}. ${first("open").finding}`;
     }
@@ -83,7 +84,7 @@ function headline({ verdict, checks, evidence, rejection: r }: CaseReview): stri
       return "Every plain check passes. One question is left, and it is yours: does your news fit this job?";
     case "leave": {
       const deciding = checks.find((c) => c.result === "fail") ?? checks.find((c) => c.result === "unknown");
-      return deciding?.finding ?? GROUP[verdict.reason].about;
+      return deciding?.finding ?? groupFor(verdict.reason, true).about;
     }
   }
 }
@@ -117,11 +118,14 @@ export interface CaseViewProps {
 }
 
 export function CaseView({ review, person, today, approval, draft, written, onDraft, onApprove, onUndo, onChooseLine, onConfirm, renderBack, nextUp }: CaseViewProps) {
-  const { rejection: r, verdict, judgement, evidence, checks, ignoredInstructions } = review;
+  const { rejection: r, verdict, judgement, evidence, seat, checks, ignoredInstructions } = review;
   const reopened = verdict.kind === "reopened";
   const worth = verdict.kind === "reopen" || reopened;
   const top = useRef<HTMLDivElement>(null);
   const reason: LeaveReason | null = verdict.kind === "leave" ? verdict.reason : null;
+  // Without any news at all, "not after your news" would make no sense.
+  const group = reason && groupFor(reason, checks.find((c) => c.id === "timing")?.finding !== "Nothing new has happened since they said no.");
+  const passed = checks.filter((c) => c.result === "pass").length;
 
   const [copied, setCopied] = useState(false);
   const approve = (message: string, didCopy: boolean) => {
@@ -158,7 +162,7 @@ export function CaseView({ review, person, today, approval, draft, written, onDr
             </p>
           </div>
           <div className={s.verdict}>
-            <h2>{VERDICT[verdict.kind]}</h2>
+            <h2>{seat && verdict.kind === "reopen" ? "The seat is open again" : VERDICT[verdict.kind]}</h2>
             <p role={reopened ? "status" : undefined}>
               {reopened && copied && "Your message is on your clipboard. "}
               {tidy(headline(review))}
@@ -176,6 +180,23 @@ export function CaseView({ review, person, today, approval, draft, written, onDr
 
       <div className={s.columns}>
         <div className={s.act}>
+          {seat && worth && (
+            <section className={s.match} aria-labelledby="match-title">
+              <h2 id="match-title">Why this one</h2>
+              <div className={s.pair}>
+                <figure>
+                  <figcaption>Then</figcaption>
+                  <blockquote>You reached the final round. They said no on {long(r.rejectedOn)}.</blockquote>
+                </figure>
+                <figure data-new="">
+                  <figcaption>Now</figcaption>
+                  <blockquote>The same job is posted again, since {long(seat.againOn)}.</blockquote>
+                </figure>
+              </div>
+              <p>Maybe the person they chose never joined. We don’t know, so your message doesn’t guess. It only says you are still interested.</p>
+            </section>
+          )}
+
           {judgement?.quote && evidence && worth && (
             <section className={s.match} aria-labelledby="match-title">
               <h2 id="match-title">Why this one</h2>
@@ -184,7 +205,7 @@ export function CaseView({ review, person, today, approval, draft, written, onDr
                   <figcaption>They ask for</figcaption>
                   <blockquote>“{judgement.quote.replace(/[.;,]$/, "")}”</blockquote>
                 </figure>
-                <figure>
+                <figure data-new="">
                   <figcaption>Since they said no</figcaption>
                   <blockquote>
                     {newsTitle(evidence)}, {long(evidence.on)}
@@ -225,21 +246,25 @@ export function CaseView({ review, person, today, approval, draft, written, onDr
 
           {verdict.kind === "your_call" && evidence && onChooseLine && <ChooseLine review={review} onChoose={onChooseLine} />}
 
-          {reason && (
+          {group && (
             <section className={s.note}>
-              <h2>{GROUP[reason].title}</h2>
-              <p>{GROUP[reason].about}</p>
-              <p>{GROUP[reason].next}</p>
+              <h2>{group.title}</h2>
+              <p>{group.about}</p>
+              <p>{group.next}</p>
               {reason === "unchecked" && onConfirm && <Confirm checks={checks} onConfirm={onConfirm} />}
             </section>
+          )}
+          {group && (
+            <JobPost review={review} />
           )}
         </div>
 
         <section className={s.checks} aria-labelledby="checks-title">
           <h2 id="checks-title">What we checked</h2>
+          <p className={s.tally}>{passed === checks.length ? `All ${passed} checks pass.` : `${passed} of ${checks.length} checks pass.`}</p>
           <ul>
             {checks.map((c) => (
-              <CheckRow key={c.id} check={c} />
+              <CheckRow key={c.id} check={c} name={(seat ? CHECK_NAME_SEAT : CHECK_NAME)[c.id]} />
             ))}
           </ul>
           {ignoredInstructions.length > 0 && (
@@ -249,7 +274,7 @@ export function CaseView({ review, person, today, approval, draft, written, onDr
               <p className={s.quote}>“{ignoredInstructions[0]}”</p>
             </div>
           )}
-          <JobPost review={review} />
+          {!group && <JobPost review={review} />}
         </section>
       </div>
     </div>

@@ -33,6 +33,8 @@ const screens: Record<string, { path: string; before?: (p: Page) => unknown; aft
   "home-many": { path: "/", before: saved({ news: ["permit", "moved"] }) },
   news: { path: "/", after: press("Change what’s new") },
   case: { path: "/case/halden" },
+  seat: { path: "/case/lampwick" },
+  "seat-reopened": { path: "/case/lampwick", before: saved({ approvals: { lampwick: { on: today, message: "Hi Lampwick team,\n\nI saw that the job was posted again. I am still interested.\n\nThank you,\nMeera Iyer" } } }) },
   reopened: { path: "/case/halden", before: saved({ approvals: { halden: { on: today, message: "Hi Halden team,\n\nSince I applied, I reached a final round for a similar role.\n\nThank you,\nDana Okoro" } } }) },
   "leave-it": { path: "/case/linnet" },
   try: { path: "/try" },
@@ -58,6 +60,9 @@ const jobs = Object.entries(screens).flatMap(([name, screen]) =>
       await page.goto(base + screen.path, { waitUntil: "networkidle" });
       const skip = page.getByRole("button", { name: "Skip" });
       if (await skip.isVisible().catch(() => false)) await skip.click();
+      // Drawings further down wait until they are seen.
+      for (const el of await page.locator("main section").all()) await el.scrollIntoViewIfNeeded();
+      await page.evaluate(() => scrollTo(0, 0));
       await page.waitForTimeout(400);
       await screen.after?.(page);
       await page.waitForTimeout(300);

@@ -1,0 +1,63 @@
+.story {
+  margin-top: 72px;
+  padding-block: 64px;
+  background: var(--sage);
+}
+.inner {
+  display: grid;
+  gap: 36px;
+}
+.words {
+  min-width: 0;
+}
+.words h2 {
+  font-size: clamp(1.875rem, 8vw, 2.75rem);
+  letter-spacing: -0.028em;
+}
+.words p {
+  max-width: 34em;
+}
+.words h2 ~ p {
+  margin-top: 14px;
+}
+.words b {
+  font-weight: 600;
+}
+.wall {
+  margin-top: 26px;
+}
+
+@media (min-width: 900px) {
+  .story {
+    margin-top: 112px;
+    padding-block: 112px;
+  }
+  .inner {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 72px;
+  }
+  .words h2 {
+    font-size: 3.25rem;
+    line-height: 1.02;
+  }
+  .words h2 ~ p {
+    font-size: 1.1875rem;
+  }
+  .wall {
+    margin-top: 36px;
+  }
+}
+
+/* On a wide screen the header already has this link. */
+.more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+@media (min-width: 900px) {
+  .more {
+    display: none;
+  }
+}

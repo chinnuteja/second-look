@@ -1,6 +1,6 @@
 import { countWords, factsFor, MAX_WORDS, readMessage } from "./claims.ts";
 import { long } from "./dates.ts";
-import type { CaseReview, Person } from "./types.ts";
+import type { CaseReview, Person, Seat } from "./types.ts";
 
 export interface Message {
   subject: string;
@@ -25,9 +25,22 @@ function whyItMatters({ evidence, judgement }: CaseReview): string {
     : "It brought me back to what your post asks for.";
 }
 
+/** They have met. So this one is short, warm, and never asks why the job is back. */
+function seatMessage({ rejection: r }: CaseReview, seat: Seat, person: Person): Message {
+  const body = [
+    `Hi ${r.company} team,`,
+    `I interviewed with you for ${r.title} and reached the final round, before you turned me down on ${long(r.rejectedOn)}.`,
+    `I saw that the job was posted again on ${long(seat.againOn)}. I am still interested. You have already met me, so we could pick up where we left off.`,
+    "Would you be open to a short call?",
+    `Thank you,\n${person.name || "[Your name]"}`,
+  ].join("\n\n");
+  return { subject: `${r.title}: still interested`, body };
+}
+
 /** The message, built only from facts. No AI needed. */
 export function composeMessage(review: CaseReview, person: Person): Message {
-  const { rejection: r, evidence } = review;
+  const { rejection: r, evidence, seat } = review;
+  if (seat) return seatMessage(review, seat, person);
   if (!evidence) throw new Error("A message needs new evidence.");
   const news = evidence.detail.replace(/[.\s]+$/, "");
   const before = r.hadInterview === false ? ", before an interview" : "";

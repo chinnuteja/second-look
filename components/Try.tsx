@@ -117,7 +117,7 @@ export function Try({ today: serverToday, hasAi, tsenta }: { today: Day; hasAi: 
   }
 
   if (imported && imported.cases.length > 0) {
-    const news: Evidence[] = state.own.filter((o) => o.from === "tsenta").slice(0, 1).map((o) => o.evidence);
+    const news: Evidence[] = state.own.filter((o) => o.from === "tsenta").slice(0, 1).flatMap((o) => o.evidence ?? []);
     const all = steps(imported);
     return (
       <div className={s.imported}>
@@ -133,7 +133,7 @@ export function Try({ today: serverToday, hasAi, tsenta }: { today: Day; hasAi: 
     <div className={s.try}>
       <div className={s.intro}>
         <h1>Take a second look at one of yours</h1>
-        <p>One job that said no, and one thing that happened since. You get a straight answer, and it may well be “Leave it”.</p>
+        <p>One job that said no, and one thing that changed since: you, or the job. You get a straight answer, and it may well be “Leave it”.</p>
         <p className="quiet">
           {hasAi
             ? "The job post and your news are sent to an AI once, to judge if they fit. We keep no log of them."

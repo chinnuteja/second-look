@@ -73,8 +73,15 @@ export interface Place {
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Short names such as "US" and "SF" must match case, or "us" becomes a country. */
-const finder = (name: string) =>
+const pattern = (name: string) =>
   new RegExp(`(?<![\\p{L}\\d])${escape(name)}(?![\\p{L}\\d])`, name.length <= 4 ? "u" : "iu");
+
+/** Most posts name one place out of 150. Looking for the letters first saves building and running the other 149. */
+function finder(name: string): (text: string, lower: string) => boolean {
+  let find: RegExp | undefined;
+  const plain = name.toLowerCase();
+  return (text, lower) => lower.includes(plain) && (find ??= pattern(name)).test(text);
+}
 
 const CITY_FINDERS = CITIES.flatMap(([country, ...names]) =>
   names.map((name) => ({ city: names[0]!, country, find: finder(name) })),
@@ -90,15 +97,16 @@ const US_CITY =
 /** Every place we recognise in a piece of text. */
 export function findPlaces(text: string): Place[] {
   const cities = new Map<string, Place>();
+  const lower = text.toLowerCase();
   for (const { city, country, find } of CITY_FINDERS) {
-    if (find.test(text)) cities.set(city, { city, country });
+    if (find(text, lower)) cities.set(city, { city, country });
   }
   for (const [, name] of text.matchAll(US_CITY)) {
-    if (!CITY_FINDERS.some(({ find }) => find.test(name!))) cities.set(name!, { city: name!, country: "US" });
+    if (!CITY_FINDERS.some(({ find }) => find(name!, name!.toLowerCase()))) cities.set(name!, { city: name!, country: "US" });
   }
   const found = [...cities.values()];
   for (const { country, find } of COUNTRY_FINDERS) {
-    if (find.test(text) && !found.some((p) => p.country === country)) {
+    if (find(text, lower) && !found.some((p) => p.country === country)) {
       found.push({ city: null, country });
     }
   }

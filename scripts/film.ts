@@ -9,7 +9,7 @@ const page = await browser.newPage({ viewport: size, colorScheme: scheme as "lig
 await page.goto(base);
 const start = Date.now();
 const frames: string[] = [];
-for (const at of [300, 2100, 3600, 4300, 5500, 6700, 8200, 9600]) {
+for (const at of [500, 1500, 2600, 4200, 5400, 6700, 8100, 9200]) {
   await page.waitForTimeout(Math.max(0, at - (Date.now() - start)));
   frames.push((await page.screenshot()).toString("base64"));
 }

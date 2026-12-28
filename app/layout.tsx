@@ -9,7 +9,7 @@ import "./globals.css";
 const display = localFont({ src: "./fonts/besley.woff2", weight: "400 900", variable: "--font-display", display: "swap" });
 const text = localFont({ src: "./fonts/atkinson.woff2", weight: "200 800", variable: "--font-text", display: "swap" });
 
-const description = "84 rejections go in. 2 come back to life. Second Look goes back through every old no when something new happens to you.";
+const description = "84 companies said no. 2 are worth a second look. When something changes, for you or for the job, Second Look finds the few worth asking again.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

@@ -21,6 +21,7 @@ const POINTER: Record<NonNullable<Sentence["concern"]>["kind"], (words: string) 
   no_fact: (w) => `We don’t have a fact behind “${w}”. If it’s true, keep it. If you’re not sure, leave it out.`,
   private: (w) => `This names ${w}. It is kinder, and safer for you, to keep them out of it.`,
   blame: () => "This may read as blame. They are more likely to look again if it doesn’t.",
+  guess: () => "We don’t know why the job is open again, and it may be someone’s private news. It is kinder to leave the reason out.",
   proof: () => "This promises a little too much. Your news is something new for them to consider, not proof.",
 };
 

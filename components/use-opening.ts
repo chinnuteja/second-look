@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export type Stage = "all" | "news" | "checking" | "done";
 export interface Moment {
@@ -9,7 +9,7 @@ export interface Moment {
   step: number;
 }
 
-const HOLD = { all: 1500, news: 1700, step: 620, last: 500 };
+const HOLD = { all: 1600, news: 1900, step: 480, last: 400 };
 
 /** Played once per visit. Coming back from a case should not repeat it. */
 let played = false;
@@ -77,4 +77,18 @@ export function useCount(target: number, ms = 420): number {
     return () => cancelAnimationFrame(frame);
   }, [target, ms, calm]);
   return calm ? target : shown;
+}
+
+/** True once it has been on screen, so a drawing lower down waits for its reader. */
+export function useSeen<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return;
+    const watch = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setSeen(true), { rootMargin: "0px 0px -22% 0px" });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [seen]);
+  return [ref, seen] as const;
 }

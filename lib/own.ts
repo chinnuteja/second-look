@@ -11,7 +11,7 @@ const ownApprovals = (state: State) => {
 /** The visitor's own cases go through the same engine, each with its own news. */
 export function reviewOwn(own: OwnCase, me: Person, state: State, today: Day): CaseReview {
   return review([own.rejection], {
-    person: me, today, evidence: [own.evidence], judgement: () => own.judgement, approvals: ownApprovals(state),
+    person: me, today, evidence: own.evidence ? [own.evidence] : [], judgement: () => own.judgement, approvals: ownApprovals(state),
   }).cases[0]!;
 }
 
@@ -21,18 +21,18 @@ export function reviewImported(state: State, me: Person, today: Day): Review {
   return review(
     cases.map((o) => o.rejection).sort((a, b) => a.appliedOn.localeCompare(b.appliedOn)),
     {
-      person: me, today, evidence: cases[0] ? [cases[0].evidence] : [], approvals: ownApprovals(state),
+      person: me, today, evidence: cases[0]?.evidence ? [cases[0].evidence] : [], approvals: ownApprovals(state),
       judgement: (id) => byId.get(id)?.judgement,
     },
   );
 }
 
 export const needsReading = (own: OwnCase, me: Person, today: Day): boolean =>
-  reviewCase(own.rejection, { person: me, today, evidence: [own.evidence], judgement: () => own.judgement }).verdict.kind === "your_call";
+  reviewCase(own.rejection, { person: me, today, evidence: own.evidence ? [own.evidence] : [], judgement: () => own.judgement }).verdict.kind === "your_call";
 
 /** Ask the server to read one post. "failed" is said out loud, never papered over. */
 export async function readWithAi(own: OwnCase): Promise<Judgement | "failed"> {
-  if (!own.rejection.post) return "failed";
+  if (!own.rejection.post || !own.evidence) return "failed";
   try {
     const res = await fetch("/api/judge", {
       method: "POST",

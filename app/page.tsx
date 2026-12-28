@@ -6,7 +6,7 @@ export const revalidate = 3600;
 
 export default function Page() {
   return (
-    <main id="main">
+    <main id="main" data-wide="">
       <Home today={localToday()} hasAi={hasAi()} />
     </main>
   );

@@ -13,7 +13,7 @@ export function Footer({ storesOnServer }: { storesOnServer: boolean }) {
   useEffect(() => void connectStorage(storesOnServer), [storesOnServer]);
 
   return (
-    <footer className={s.footer}>
+    <footer className={s.footer} data-flush={path === "/" || undefined}>
       <div>
         <p>
           {storesOnServer

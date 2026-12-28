@@ -45,5 +45,6 @@ Without one, each visitor's data stays in their browser. To keep it on the serve
 
 ## 5. Before you send the link
 
-- `/tsenta` mentions "Tsenta's paid finalists", as your brief asked. We could not find those words on any public Tsenta page. Please check that they are right.
+- `/tsenta` no longer mentions "paid finalists". We could not find those words on any public Tsenta page.
+- `/tsenta` says Tsenta tracks who interviewed. Its public tool list shows an interviewing stage, but we could not see if it records a **final** round. The Tsenta import therefore never claims a seat is open again; `/try` and the example do.
 - Your brief is not in the git history, so it won't be published with the code.

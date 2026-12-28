@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { person } from "@/data/example";
 import { worthReopening, type Day } from "@/engine";
-import { useExample } from "@/lib/example";
+import { useExample, useSeatExample } from "@/lib/example";
 import { update, useStore, useToday } from "@/lib/store";
 import { BackLink } from "./BackLink";
 import { CaseView } from "./CaseView";
@@ -15,8 +14,9 @@ const without = <T,>(record: Record<string, T>, key: string): Record<string, T> 
 
 export function ExampleCase({ id, today: serverToday }: { id: string; today: Day }) {
   const today = useToday(serverToday);
-  const { review } = useExample(today);
+  const [news, seat] = [useExample(today), useSeatExample(today)];
   const state = useStore();
+  const { review, person } = seat.review.cases.some((c) => c.rejection.id === id) ? seat : news;
   const found = review.cases.find((c) => c.rejection.id === id);
   if (!found) return null;
   const other = worthReopening(review).find((c) => c.verdict.kind === "reopen" && c.rejection.id !== id);
@@ -55,10 +55,10 @@ export function ExampleCase({ id, today: serverToday }: { id: string; today: Day
             </Link>
           </>
         ) : (
-          <p>That’s everything for this week. The rest can stay closed.</p>
+          <p>That’s everything worth reopening for {person.name.split(" ")[0]} this week. The rest can stay closed.</p>
         )
       }
-      renderBack={<BackLink href="/">All {review.cases.length} rejections</BackLink>}
+      renderBack={<BackLink href="/">Back to the example</BackLink>}
     />
   );
 }

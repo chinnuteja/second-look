@@ -12,13 +12,17 @@ One line each, where the brief left room.
 - Without an AI key, `/try` runs every plain check, then shows real lines from the post and lets the person pick the one their news answers. It is marked as their choice, never as AI.
 - `/try` can fill in a made-up job, for people who open it on a phone with no link to hand. Only the inputs are given; the engine works out the answer.
 - Each sentence in the message is matched to its facts by code, live, while you type. A sentence with no fact behind it gets a gentle note, not a block.
+- An interview used to mean "Leave it", always. There is now one exception: a final round, a closed job, and the same job posted again at least 14 days after the no. Sooner than that, they were still looking.
+- We never say why a job came back. We don't know, and it may be someone's private news. The message doesn't guess, and the editor points it out if the person does.
+- That second story has its own invented person, Meera Iyer in Bengaluru, with no news at all. It shows that the job can change when the person hasn't. Each example has its own two places a week.
 - "Reopened" means approved by the person. The product cannot know if a message was sent, so it doesn't claim it.
 
 **Design**
 
-- An application is drawn as a line, and the whole interface is that one drawing at three sizes. See `DESIGN.md`.
-- Yellow appears only where a job is open and the person has something new. Buttons, links and errors are ink.
-- `/tsenta` uses the same line, so the pitch and the product are one picture.
+- The opening is a wall of 84 "No"s, and two become "Not yet". It replaced 84 thin lines, which were accurate but had to be learned. One case is still drawn as a line. See `DESIGN.md`.
+- A ruled-out "No" on the wall is dimmed below normal text contrast. It is out of play, it brightens when picked, and the list below repeats it in full contrast. The accessibility tests skip those words and nothing else.
+- Yellow appears only where a job came back or could. Buttons, links and errors are ink.
+- `/tsenta` is one drawing: two people, one seat, and time. It replaces the line about "paid finalists", which we could not find on any public Tsenta page. The employer side is there because Tsenta says publicly that it is building one next.
 
 **Technical**
 

@@ -35,6 +35,8 @@ export interface Rejection {
   rejectedOn: Day;
   /** Null when nobody told us. */
   hadInterview: boolean | null;
+  /** True only when they told us they got to the last round. */
+  finalRound?: boolean;
   contactedAgainOn?: Day;
   /** Where the rejection date came from, in words. */
   rejectionSource: string;
@@ -125,7 +127,18 @@ export type Verdict =
   | { kind: "reopened"; on: Day }
   | { kind: "leave"; reason: LeaveReason };
 
-/** Days on which the job is open and the person has something new. */
+/**
+ * The other thing that can change a no. The person got to the last round, the
+ * job was filled, and weeks later the same job is posted again. We never know
+ * why, and never say we do.
+ */
+export interface Seat {
+  againOn: Day;
+  /** When the post came down, if we saw that. */
+  closedOn?: Day;
+}
+
+/** Days on which the job is open and something is new: about the person, or about the job. */
 export interface OpenWindow {
   from: Day;
   to: Day;
@@ -138,6 +151,8 @@ export interface CaseReview {
   checks: Check[];
   /** The one piece of evidence that decided it. */
   evidence: Evidence | null;
+  /** Set when what changed is the job, not the person. */
+  seat: Seat | null;
   judgement: Judgement | null;
   window: OpenWindow | null;
   /** Lines in the post that tried to give instructions to an AI. Ignored. */

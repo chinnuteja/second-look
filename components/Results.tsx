@@ -1,21 +1,30 @@
 import Link from "next/link";
-import { ViewTransition, type ReactNode } from "react";
-import { short, worthReopening, type CaseReview, type Evidence, type Review, type Step } from "@/engine";
-import { GROUP, newsTitle, tidy } from "@/lib/copy";
-import { caseDomain, shapeOf } from "@/lib/geometry";
-import { Line } from "./Line";
+import { short, worthReopening, type CaseReview, type Evidence, type LeaveReason, type Review, type Step } from "@/engine";
+import { groupFor, newsTitle, tidy } from "@/lib/copy";
 import s from "./Results.module.css";
+import { Timeline } from "./Timeline";
 
 const finding = (c: CaseReview, id: string) => c.checks.find((k) => k.id === id)?.finding ?? "";
 const deciding = (c: CaseReview) => c.checks.find((k) => k.result === "fail") ?? c.checks.find((k) => k.result === "unknown");
 
 type Href = (id: string) => string;
+const toCase: Href = (id) => `/case/${id}`;
 
-function Worth({ c, today, href }: { c: CaseReview; today: string; href: Href }) {
-  const { rejection: r, verdict, evidence, judgement } = c;
+/** One job that came back: what it is, the picture of it, and the two reasons. */
+export function Card({ c, today, href = toCase }: { c: CaseReview; today: string; href?: Href }) {
+  const { rejection: r, verdict, evidence, seat, judgement } = c;
   const reopened = verdict.kind === "reopened";
+  const why: Array<[string, string]> = seat
+    ? [
+        ["What changed", finding(c, "timing")],
+        ["Why you", finding(c, "interview")],
+      ]
+    : [
+        ["What changed", `${evidence ? `${newsTitle(evidence)} on ${short(evidence.on)}. ` : ""}${judgement?.reason ?? ""}`],
+        ["Why now", finding(c, "open")],
+      ];
   return (
-    <article className={s.worth}>
+    <article className={s.card} data-card="">
       <h3>
         <Link href={href(r.id)}>{r.title}</Link>
       </h3>
@@ -23,28 +32,19 @@ function Worth({ c, today, href }: { c: CaseReview; today: string; href: Href })
         {r.company}
         {r.location && `, ${r.location}`}
       </p>
-      <ViewTransition name={`line-${r.id}`}>
-        <div className={s.strip}>
-          <Line shape={shapeOf(c, today, caseDomain(c, today))} size="strip" reopened={reopened} />
-        </div>
-      </ViewTransition>
+      <Timeline review={c} today={today} reopened={reopened} caption={false} />
       <dl>
-        <div>
-          <dt>What changed</dt>
-          <dd>
-            {evidence && tidy(`${newsTitle(evidence)} on ${short(evidence.on)}. `)}
-            {judgement?.reason}
-          </dd>
-        </div>
-        <div>
-          <dt>Why now</dt>
-          <dd>{tidy(finding(c, "open"))}</dd>
-        </div>
+        {why.map(([term, text]) => (
+          <div key={term}>
+            <dt>{term}</dt>
+            <dd>{tidy(text)}</dd>
+          </div>
+        ))}
       </dl>
       <Link href={href(r.id)} className="button" data-quiet={reopened ? "" : undefined}>
-        {reopened ? "Reopened. See your message" : "Open this case"}
+        {reopened ? "Reopened. See your message" : "Read the message"}
         <span className="srOnly">
-          {r.title}, {r.company}
+          for {r.title}, {r.company}
         </span>
       </Link>
     </article>
@@ -62,32 +62,31 @@ const Row = ({ c, text, href }: { c: CaseReview; text: string | undefined; href:
   </li>
 );
 
-interface Props {
+interface Shared {
   review: Review;
   steps: Step[];
   evidence: Evidence[];
-  onChangeNews: () => void;
   href?: Href;
-  /** One quiet line under the jobs that came back. */
-  aside?: ReactNode;
 }
 
-export function Results({ review, steps, evidence, onChangeNews, href = (id) => `/case/${id}`, aside }: Props) {
+/** What came back, or an honest nothing. */
+export function CameBack({ review, steps, evidence, href = toCase }: Shared) {
   const worth = worthReopening(review);
   const later = review.cases.filter((c) => c.verdict.kind === "next_week");
   const yours = review.cases.filter((c) => c.verdict.kind === "your_call");
-  const left = steps.reduce((n, x) => n + x.cases.length, 0);
-  const size = (reason: string) => steps.find((x) => x.reason === reason)?.cases.length ?? 0;
+  const size = (reason: LeaveReason) => steps.find((x) => x.reason === reason)?.cases.length ?? 0;
 
   return (
     <>
       {worth.length > 0 && (
-        <section aria-labelledby="worth">
-          <h2 id="worth">Worth reopening</h2>
-          {worth.map((c) => (
-            <Worth key={c.rejection.id} href={href} c={c} today={review.today} />
-          ))}
-          {aside && <p className={s.aside}>{aside}</p>}
+        <section className={s.worth} aria-labelledby="worth">
+          <h2 id="worth">{evidence.length > 0 ? "Something new about you" : "Worth a second look"}</h2>
+          {evidence.length > 0 && <p className={s.lead}>They said no before this happened, and the job is open today. So now there is something to tell them.</p>}
+          <div className={s.cards} data-count={worth.length}>
+            {worth.map((c) => (
+              <Card key={c.rejection.id} href={href} c={c} today={review.today} />
+            ))}
+          </div>
         </section>
       )}
 
@@ -131,16 +130,25 @@ export function Results({ review, steps, evidence, onChangeNews, href = (id) => 
           </ul>
         </section>
       )}
+    </>
+  );
+}
 
-      <section className={s.leave} aria-labelledby="leave">
-        <h2 id="leave">{left === review.cases.length ? `Leave all ${left}` : `Leave the other ${left}`}</h2>
+/** Every other no, under the one reason that decided it. */
+export function Rest({ review, steps, evidence, href = toCase, onChangeNews }: Shared & { onChangeNews: () => void }) {
+  const left = steps.reduce((n, x) => n + x.cases.length, 0);
+  return (
+    <section className={s.leave} aria-labelledby="leave">
+      <h2 id="leave">{left === review.cases.length ? `Leave all ${left}` : `Leave the other ${left}`}</h2>
+      <p className={s.lead}>Most of the time a no should stay a no. Each one has its reason, and you can look inside.</p>
+      <div className={s.reasons}>
         {steps.map(({ reason, cases }) => (
           <details key={reason}>
             <summary>
               <span className={s.size}>{cases.length}</span>
               <span>
-                <b>{GROUP[reason].title}</b>
-                <span className={s.why}>{GROUP[reason].about}</span>
+                <b>{groupFor(reason, evidence.length > 0).title}</b>
+                <span className={s.why}>{groupFor(reason, evidence.length > 0).about}</span>
               </span>
             </summary>
             <ul>
@@ -150,15 +158,22 @@ export function Results({ review, steps, evidence, onChangeNews, href = (id) => 
             </ul>
           </details>
         ))}
-      </section>
-
-      <section className={s.again} aria-labelledby="again">
-        <h2 id="again">Did something else happen?</h2>
-        <p>A project shipped, a move, a new work permit. Add it and all {review.cases.length} are checked again.</p>
+      </div>
+      <div className={s.again}>
+        <p>
+          <b>Did something else happen?</b> A project shipped, a move, a new work permit. Add it and all {review.cases.length} are checked again.
+        </p>
         <button type="button" className="button" data-quiet="" onClick={onChangeNews}>
           Change what’s new
         </button>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }
+
+export const Results = (props: Shared & { onChangeNews: () => void }) => (
+  <>
+    <CameBack {...props} />
+    <Rest {...props} />
+  </>
+);

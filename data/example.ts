@@ -53,10 +53,10 @@ type Fate =
   | { closed: number; reposted: number }
   | "unreadable";
 
-type Row = [
+export type Row = [
   title: string, company: string, what: string, family: Family, place: string | null, workplace: Workplace | null,
   years: number | null, sponsor: Sponsor, applied: number, saidNoAfter: number, fate: Fate,
-  more?: Partial<Outline> & { interviewed?: true; wroteBack?: number },
+  more?: Partial<Outline> & { interviewed?: true; finalRound?: true; wroteBack?: number },
 ];
 
 const REMOTE_US = "Remote (United States)";
@@ -223,12 +223,15 @@ const ROWS: Row[] = [
 
 const slug = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export function exampleRejections(today: Day): Rejection[] {
+export const exampleRejections = (today: Day): Rejection[] => fromRows(ROWS, today);
+
+/** Facts in, rejections out. Both examples are built this way. */
+export function fromRows(rows: Row[], today: Day): Rejection[] {
   const back = (n: number) => addDays(today, -n);
-  return ROWS.map(([title, company, what, family, place, workplace, years, sponsor, applied, after, fate, more], i) => {
+  return rows.map(([title, company, what, family, place, workplace, years, sponsor, applied, after, fate, more], i) => {
     const posted = back(applied + 4 + ((i * 7) % 17));
     const closedOn = typeof fate === "number" ? fate : typeof fate === "object" && "closed" in fate ? fate.closed : null;
-    const { interviewed, wroteBack, ...outline } = more ?? {};
+    const { interviewed, finalRound, wroteBack, ...outline } = more ?? {};
     const rejectedOn = back(applied - after);
     return {
       id: slug(company),
@@ -248,7 +251,8 @@ export function exampleRejections(today: Day): Rejection[] {
       },
       appliedOn: back(applied),
       rejectedOn,
-      hadInterview: interviewed ?? false,
+      hadInterview: interviewed ?? finalRound ?? false,
+      ...(finalRound ? { finalRound } : {}),
       rejectionSource: `Their email on ${short(rejectedOn)}`,
       ...(wroteBack ? { contactedAgainOn: back(wroteBack) } : {}),
     };

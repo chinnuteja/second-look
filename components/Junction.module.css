@@ -1,0 +1,104 @@
+.junction svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.wide {
+  display: none !important;
+}
+/* Time passes, and the drawing with it. */
+.tall {
+  max-width: 420px;
+  animation: down 3s 0.3s cubic-bezier(0.45, 0.1, 0.5, 1) backwards;
+}
+.open {
+  fill: var(--band);
+}
+.edge {
+  fill: none;
+  stroke: var(--moss);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+.light {
+  fill: var(--light);
+}
+.line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+}
+.inLight {
+  stroke: var(--on-light);
+}
+.wait {
+  fill: none;
+  stroke: var(--moss);
+  stroke-width: 2;
+  stroke-dasharray: 2 7;
+}
+.small,
+.label {
+  fill: var(--quiet);
+  font: 400 14px var(--font-text), sans-serif;
+}
+.label {
+  fill: var(--ink);
+  font-size: 15px;
+}
+.onLight {
+  fill: var(--on-light);
+}
+.say {
+  fill: var(--ink);
+  font: 400 27px var(--font-display), serif;
+  letter-spacing: -0.03em;
+}
+.yes {
+  fill: var(--light);
+  font-size: 44px;
+}
+@keyframes down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes across {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (min-width: 900px) {
+  .tall {
+    display: none !important;
+  }
+  .wide {
+    display: block !important;
+    animation: across 3.4s 0.3s cubic-bezier(0.45, 0.1, 0.5, 1) backwards;
+  }
+  .small {
+    font-size: 16px;
+  }
+  .label {
+    font-size: 18px;
+  }
+  .say {
+    font-size: 46px;
+  }
+  .yes {
+    font-size: 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .junction svg {
+    animation: none !important;
+  }
+}

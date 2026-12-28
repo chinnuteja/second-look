@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { addDays, COUNTRIES, countryName, isDay, secondPerson, short, tidyDetail, type Day, type Evidence, type EvidenceKind, type Person, type Rejection } from "@/engine";
+import { addDays, COUNTRIES, countryName, isDay, seatOpenAgain, secondPerson, short, tidyDetail, type Day, type Evidence, type EvidenceKind, type Person, type Rejection } from "@/engine";
 import { NEWS } from "@/lib/copy";
 import type { OwnCase } from "@/lib/store";
 import type { JobResult } from "@/server/job-post";
@@ -11,7 +11,7 @@ import { TsentaImport } from "./TsentaImport";
 import s from "./TryForm.module.css";
 
 type Fetched = { status: "idle" | "loading" } | JobResult | { status: "busy" } | { status: "offline" };
-type Errors = Partial<Record<"job" | "title" | "company" | "post" | "applied" | "rejected" | "interview" | "open" | "detail" | "on" | "places" | "years", string>>;
+type Errors = Partial<Record<"job" | "title" | "company" | "post" | "applied" | "rejected" | "interview" | "open" | "again" | "detail" | "on" | "places" | "years", string>>;
 
 const TROUBLE: Partial<Record<Fetched["status"], string>> = {
   unsupported: "We can read links from Greenhouse, Lever and Ashby. For any other page, paste the text of the job post.",
@@ -64,10 +64,11 @@ function Choice<T extends string>({ name, legend, options, value, error, onChang
 }
 
 const key = () => `own-${Math.random().toString(36).slice(2, 10)}`;
-const yesNo = { yes: true, no: false, unsure: null } as const;
+const yesNo = { yes: true, final: true, no: false, unsure: null } as const;
 type Answer = keyof typeof yesNo;
-const ANSWERS = [["no", "No"], ["yes", "Yes"], ["unsure", "Not sure"]] as const;
-const OPEN_ANSWERS = [["yes", "Yes"], ["no", "No"], ["unsure", "Not sure"]] as const;
+type OpenAnswer = "yes" | "again" | "no" | "unsure";
+const ANSWERS = [["no", "No"], ["yes", "Yes"], ["final", "Yes, to the final round"], ["unsure", "Not sure"]] as const;
+const OPEN_ANSWERS = [["yes", "Yes"], ["again", "It closed, then came back"], ["no", "No"], ["unsure", "Not sure"]] as const;
 
 interface Props {
   today: Day;
@@ -87,7 +88,8 @@ export function TryForm({ today, me, tsenta, onStart }: Props) {
   const asked = useRef("");
   const [imported, setImported] = useState<Rejection[]>([]);
   const [text, setText] = useState({ title: "", company: "", location: "", post: "" });
-  const [open, setOpen] = useState<Answer | null>(null);
+  const [open, setOpen] = useState<OpenAnswer | null>(null);
+  const [again, setAgain] = useState("");
 
   const [applied, setApplied] = useState("");
   const [rejected, setRejected] = useState("");
@@ -144,6 +146,33 @@ export function TryForm({ today, me, tsenta, onStart }: Props) {
 
   const plainKind = kind === "new_location" || kind === "work_permission";
 
+  /** What the form says about the job so far, as the engine sees it. */
+  const theJob = (): Rejection | null => {
+    if (!isDay(applied) || !isDay(rejected) || !interview) return null;
+    const base = {
+      id: "draft", appliedOn: applied, rejectedOn: rejected, hadInterview: yesNo[interview], ...(interview === "final" ? { finalRound: true } : {}), rejectionSource: "You told us",
+    };
+    if (source === "link" && job.status === "open") {
+      return {
+        ...base, title: job.job.title, company: job.job.company, location: job.job.location, workplace: job.job.workplace, post: job.job.post, url: job.url,
+        listing: { readable: true, runs: [{ from: job.job.postedOn ?? applied }], checkedOn: today, ...(job.job.closesOn ? { closesOn: job.job.closesOn } : {}) },
+      };
+    }
+    if (source === "link" && job.status === "closed") {
+      return { ...base, title: "This job", company: job.company, location: null, workplace: null, post: null, url: job.url, listing: { readable: true, removed: true, runs: [], checkedOn: today } };
+    }
+    if (source !== "text" || !open) return null;
+    const cameBack = open === "again" && isDay(again) ? again : null;
+    return {
+      ...base, title: text.title.trim(), company: text.company.trim(), location: text.location.trim() || null, workplace: null, post: text.post.trim(),
+      listing: open === "unsure" ? { readable: false, runs: [], checkedOn: today } : { readable: true, runs: [{ from: cameBack ?? applied }], checkedOn: today },
+      // With a date, the dates speak for themselves.
+      ...(open === "unsure" || cameBack ? {} : { confirmed: { open: open === "yes" } }),
+    };
+  };
+  const draft = theJob();
+  const seat = draft && seatOpenAgain(draft, today);
+
   const check = (): Errors => {
     const e: Errors = {};
     if (source === "link" && job.status !== "open" && job.status !== "closed") {
@@ -155,6 +184,7 @@ export function TryForm({ today, me, tsenta, onStart }: Props) {
       if (text.post.trim().length < 80) e.post = "Paste the full text, so there is something to check.";
       if (text.post.length > 40_000) e.post = "That is longer than any job post we know. Paste only the job itself.";
       if (!open) e.open = "Pick one. “Not sure” is fine.";
+      if (open === "again" && (!isDay(again) || again > today)) e.again = "Pick a day. Roughly is fine.";
     }
     if (source === "tsenta" && imported.length === 0) e.job = "Bring in your rejections first.";
     if (source !== "tsenta") {
@@ -164,8 +194,8 @@ export function TryForm({ today, me, tsenta, onStart }: Props) {
       else if (isDay(applied) && rejected < applied) e.rejected = "This is before the day you applied.";
       if (!interview) e.interview = "Pick one. “Not sure” is fine.";
     }
-    if (kind === "new_location" ? city.trim().length < 2 : kind === "work_permission" ? !country : tidyDetail(detail).length < 8) e.detail = "Tell us what happened, in a few words.";
-    if (!isDay(on) || on > today) e.on = "Use a day that has already happened.";
+    if (!seat && (kind === "new_location" ? city.trim().length < 2 : kind === "work_permission" ? !country : tidyDetail(detail).length < 8)) e.detail = "Tell us what happened, in a few words.";
+    if (!seat && (!isDay(on) || on > today)) e.on = "Use a day that has already happened.";
     if (!places.trim()) e.places = "A city is enough.";
     if (years.trim() === "" || !(Number(years) >= 0 && Number(years) <= 60)) e.years = "A number of years, from 0.";
     return e;
@@ -195,23 +225,9 @@ export function TryForm({ today, me, tsenta, onStart }: Props) {
       onStart(person, imported.map((rejection) => ({ rejection, evidence, from: "tsenta" as const })), "tsenta");
       return;
     }
-    const base = { id: key(), appliedOn: applied, rejectedOn: rejected, hadInterview: yesNo[interview!], rejectionSource: "You told us" };
-    let rejection: Rejection;
-    if (source === "link" && job.status === "open") {
-      rejection = {
-        ...base, title: job.job.title, company: job.job.company, location: job.job.location, workplace: job.job.workplace, post: job.job.post, url: job.url,
-        listing: { readable: true, runs: [{ from: job.job.postedOn ?? applied }], checkedOn: today, ...(job.job.closesOn ? { closesOn: job.job.closesOn } : {}) },
-      };
-    } else if (source === "link" && job.status === "closed") {
-      rejection = { ...base, title: "This job", company: job.company, location: null, workplace: null, post: null, url: job.url, listing: { readable: true, removed: true, runs: [], checkedOn: today } };
-    } else {
-      rejection = {
-        ...base, title: text.title.trim(), company: text.company.trim(), location: text.location.trim() || null, workplace: null, post: text.post.trim(),
-        listing: open === "unsure" ? { readable: false, runs: [], checkedOn: today } : { readable: true, runs: [{ from: applied }], checkedOn: today },
-        ...(open === "unsure" ? {} : { confirmed: { open: open === "yes" } }),
-      };
-    }
-    onStart(person, [{ rejection, evidence, from: "try" }], "try");
+    const rejection = theJob();
+    if (!rejection) return;
+    onStart(person, [{ rejection: { ...rejection, id: key() }, ...(seat ? {} : { evidence }), from: "try" }], "try");
   };
 
   const input = (field: keyof Errors, own: string) => ({
@@ -296,6 +312,11 @@ export function TryForm({ today, me, tsenta, onStart }: Props) {
               <textarea {...input("post", `${id}-post`)} rows={7} value={text.post} onChange={(e) => setText({ ...text, post: e.target.value })} />
             </Field>
             <Choice name={`${id}-open`} legend="Is it still open?" options={OPEN_ANSWERS} value={open} error={errors.open} onChange={setOpen} />
+            {open === "again" && (
+              <Field id={`${id}-again`} label="Posted again on" error={errors.again}>
+                <input {...input("again", `${id}-again`)} type="date" max={today} value={again} onChange={(e) => setAgain(e.target.value)} />
+              </Field>
+            )}
             <button type="button" className="textButton" onClick={() => {
                 setSource("link");
                 setSampled(false);
@@ -325,31 +346,39 @@ export function TryForm({ today, me, tsenta, onStart }: Props) {
 
       <section aria-labelledby={`${id}-s2`}>
         <h2 id={`${id}-s2`}>What’s new since then</h2>
-        <Choice name={`${id}-kind`} legend="What happened?" options={Object.entries(NEWS) as Array<[EvidenceKind, string]>} value={kind} onChange={setKind} />
-        {!plainKind && (
-          <Field id={`${id}-detail`} label="Since then, I…" hint="Say what it was about. That is the part that gets compared." error={errors.detail}>
-            <textarea {...input("detail", `${id}-detail`)} rows={3} maxLength={300} placeholder={PLACEHOLDER[kind]} value={detail} onChange={(e) => setDetail(e.target.value)} />
-          </Field>
+        {seat ? (
+          <p className={s.found} role="status">
+            The job itself. You reached the final round, and it was posted again on {short(seat.againOn)}. Nothing about you has to change.
+          </p>
+        ) : (
+          <>
+            <Choice name={`${id}-kind`} legend="What happened?" options={Object.entries(NEWS) as Array<[EvidenceKind, string]>} value={kind} onChange={setKind} />
+            {!plainKind && (
+              <Field id={`${id}-detail`} label="Since then, I…" hint="Say what it was about. That is the part that gets compared." error={errors.detail}>
+                <textarea {...input("detail", `${id}-detail`)} rows={3} maxLength={300} placeholder={PLACEHOLDER[kind]} value={detail} onChange={(e) => setDetail(e.target.value)} />
+              </Field>
+            )}
+            {kind === "new_location" && (
+              <Field id={`${id}-city`} label="Where did you move to?" error={errors.detail}>
+                <input {...input("detail", `${id}-city`)} maxLength={60} autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} />
+              </Field>
+            )}
+            {kind === "work_permission" && (
+              <Field id={`${id}-country`} label="Where can you work now?" error={errors.detail}>
+                <CountrySelect {...input("detail", `${id}-country`)} value={country} onChange={setCountry} />
+              </Field>
+            )}
+            {tidyDetail(detail).length > 12 && !plainKind && <p className={s.echo}>We’ll read this as: you {secondPerson(tidyDetail(detail))}.</p>}
+            {kind === "final_round" && (
+              <Field id={`${id}-secret`} label="Which company? (optional)" hint="Only so we can keep its name out of your message">
+                <input id={`${id}-secret`} maxLength={80} autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} />
+              </Field>
+            )}
+            <Field id={`${id}-on`} label="When was it?" error={errors.on}>
+              <input {...input("on", `${id}-on`)} type="date" max={today} value={on} onChange={(e) => setOn(e.target.value)} />
+            </Field>
+          </>
         )}
-        {kind === "new_location" && (
-          <Field id={`${id}-city`} label="Where did you move to?" error={errors.detail}>
-            <input {...input("detail", `${id}-city`)} maxLength={60} autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} />
-          </Field>
-        )}
-        {kind === "work_permission" && (
-          <Field id={`${id}-country`} label="Where can you work now?" error={errors.detail}>
-            <CountrySelect {...input("detail", `${id}-country`)} value={country} onChange={setCountry} />
-          </Field>
-        )}
-        {tidyDetail(detail).length > 12 && !plainKind && <p className={s.echo}>We’ll read this as: you {secondPerson(tidyDetail(detail))}.</p>}
-        {kind === "final_round" && (
-          <Field id={`${id}-secret`} label="Which company? (optional)" hint="Only so we can keep its name out of your message">
-            <input id={`${id}-secret`} maxLength={80} autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} />
-          </Field>
-        )}
-        <Field id={`${id}-on`} label="When was it?" error={errors.on}>
-          <input {...input("on", `${id}-on`)} type="date" max={today} value={on} onChange={(e) => setOn(e.target.value)} />
-        </Field>
       </section>
 
       <section aria-labelledby={`${id}-s3`}>

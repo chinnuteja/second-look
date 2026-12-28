@@ -1,5 +1,5 @@
 import {
-  checkContacted, checkInterview, checkLevel, checkLocation, checkOpen, checkPermission, checkTiming, isOpen,
+  checkContacted, checkInterview, checkLevel, checkLocation, checkOpen, checkPermission, checkTiming, isOpen, seatOpenAgain,
 } from "./checks.ts";
 import { daysBetween, latest } from "./dates.ts";
 import { findPlaces } from "./places.ts";
@@ -65,6 +65,9 @@ const JUDGE_SOURCE: Record<Judgement["by"], string> = {
   rule: "The job post, and what you told us",
 };
 
+/** Nobody needs to judge if they fit this job. The company already did, all the way to the last round. */
+const KNOWN: Judgement = { result: "relevant", quote: null, reason: "They have already interviewed you for this exact job.", by: "rule" };
+
 export interface Situation {
   person: Person;
   evidence: Evidence[];
@@ -89,25 +92,35 @@ export function reviewCase(rejection: Rejection, s: Situation): CaseReview {
   const facts = readPost(rejection.post, rejection.location, rejection.workplace);
   const fresh = evidence.filter((e) => e.on > rejection.rejectedOn);
   const person = personWith(s.person, fresh);
+  const approval = s.approvals?.[rejection.id];
+  // Once a message is approved, the reason for it stands, even if the job closes again.
+  const seat = seatOpenAgain(rejection, approval?.on ?? today);
 
   const plain = [
     checkOpen(rejection, today),
-    checkInterview(rejection),
+    checkInterview(rejection, seat),
     checkLocation(rejection, facts, person),
     checkPermission(rejection, facts, person),
     checkLevel(rejection, facts, person),
-    checkTiming(rejection, evidence),
+    checkTiming(rejection, evidence, seat),
     checkContacted(rejection),
   ];
 
   const failed = plain.find((c) => c.result === "fail");
   const unclear = plain.find((c) => c.result === "unknown");
-  const base = { rejection, evidence: null, judgement: null, window: null, ignoredInstructions: facts.ignoredInstructions };
-  const approval = s.approvals?.[rejection.id];
+  const base = { rejection, evidence: null, seat: null, judgement: null, window: null, ignoredInstructions: facts.ignoredInstructions };
 
   if ((failed || unclear) && !approval) {
     const verdict: Verdict = { kind: "leave", reason: failed ? REASON[failed.id as keyof typeof REASON] : "unchecked" };
     return { ...base, verdict, checks: [...plain, relevanceCheck(null, false)] };
+  }
+
+  if (seat) {
+    return {
+      ...base, seat, judgement: KNOWN, checks: [...plain, relevanceCheck(KNOWN, false)],
+      window: openWindow(rejection, seat.againOn, today),
+      verdict: approval ? { kind: "reopened", on: approval.on } : { kind: "reopen" },
+    };
   }
 
   const judged = fresh.map((e) => ({
@@ -125,7 +138,7 @@ export function reviewCase(rejection: Rejection, s: Situation): CaseReview {
     evidence: chosen?.e ?? null,
     judgement,
     checks: [...plain, relevanceCheck(judgement, Boolean(!relevant && pending))],
-    window: chosen && (relevant || pending) ? openWindow(rejection, chosen.e, today) : null,
+    window: chosen && (relevant || pending) ? openWindow(rejection, chosen.e.on, today) : null,
   };
 
   const verdict: Verdict = approval
@@ -138,11 +151,11 @@ export function reviewCase(rejection: Rejection, s: Situation): CaseReview {
   return { ...result, verdict };
 }
 
-export function openWindow({ listing, rejectedOn }: Rejection, evidence: Evidence, today: Day): OpenWindow | null {
+export function openWindow({ listing, rejectedOn }: Rejection, changedOn: Day, today: Day): OpenWindow | null {
   const run = listing.runs.at(-1);
   if (!run || !isOpen(listing, today)) return null;
   return {
-    from: latest(run.from, evidence.on, rejectedOn),
+    from: latest(run.from, changedOn, rejectedOn),
     to: today,
     ...(listing.closesOn ? { closesOn: listing.closesOn } : {}),
   };
@@ -198,7 +211,7 @@ export const needsJudgement = ({ cases }: Review): Array<{ rejectionId: string; 
 
 /** The person knows something the post didn't say. Their word goes in as a fact, marked as theirs. */
 export function withAnswer(r: Rejection, check: CheckId, yes: boolean): Rejection {
-  if (check === "interview") return { ...r, hadInterview: !yes, rejectionSource: "You told us" };
+  if (check === "interview") return { ...r, hadInterview: !yes, ...(yes ? { finalRound: false } : {}), rejectionSource: "You told us" };
   if (check !== "open" && check !== "location" && check !== "permission" && check !== "level") return r;
   const listing = check === "open" && yes && !r.listing.runs.length ? { ...r.listing, readable: true, runs: [{ from: r.appliedOn }] } : r.listing;
   return { ...r, listing, confirmed: { ...r.confirmed, [check]: yes } };
