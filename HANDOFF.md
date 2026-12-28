@@ -1,14 +1,14 @@
 # What needs you
 
-Everything works on your machine without any of this. Each step is independent, except that Tsenta needs the site to be online first.
+Everything works on your machine without any of this. Each step is independent.
 
-## 1. Put it online
+## 1. Put it online (done)
 
-1. Push this folder to a new GitHub repository.
-2. On vercel.com, choose **Add New > Project** and pick the repository. Keep every default and press **Deploy**.
-3. In **Settings > Environment Variables**, add `APP_URL` with the address you were given, such as `https://second-look.vercel.app`, then redeploy. It makes the share image and the Tsenta sign-in point to the right place.
+The site is at https://second-look-wine.vercel.app, in the Vercel project `second-look`, with `APP_URL` set to that address.
 
-After any change to these settings, redeploy.
+Vercel is not connected to the GitHub repository, so a push does not update the site. To change that, open the project on vercel.com and connect the repository under **Settings > Git**.
+
+After any change to the settings below, redeploy.
 
 ## 2. Add the AI key
 

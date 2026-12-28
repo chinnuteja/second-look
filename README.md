@@ -2,6 +2,8 @@
 
 **A rejection isn't always final.** When something changes, Second Look goes back through every job that said no and finds the few worth asking again. 84 go in. 2 come back.
 
+Live: https://second-look-wine.vercel.app
+
 Two things can change a no:
 
 - **Something new about you.** You reached a final round, shipped something, moved, or got a work permit, and the job is still open.
